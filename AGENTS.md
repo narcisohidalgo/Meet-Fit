@@ -23,9 +23,9 @@ Meet&Fit organiza actividades deportivas. Prioriza una experiencia fiable, un c�
 
 - Confirma el objetivo, los archivos previstos y los criterios de aceptación de la fase activa. Aplica cambios acotados, revisa el diff y verifica el resultado antes de cerrar la fase.
 - Ejecuta las comprobaciones pertinentes al cambio. Usa `php artisan test` para cambios de PHP y `npm run build` si afecta a los recursos frontend. Añade pruebas cuando cubran un comportamiento nuevo o una regresión. Usa entornos y datos de prueba aislados.
-- Al cerrar, deja constancia del resultado, las verificaciones y los pendientes relevantes. Si una comprobación queda bloqueada, indica cuál y por qué.
+- Presenta informes formales únicamente al cerrar cada fase principal. En las subfases, comunica el resultado y las incidencias relevantes. Si una comprobación queda bloqueada, indica cuál y por qué.
 
 ## Continuidad y eficiencia
 
 - Al iniciar cada fase, consulta obligatoriamente `ROADMAP.md` para su alcance y `PROGRESS.md` para el estado y las evidencias. Actualiza `PROGRESS.md` al finalizar cada fase principal. Durante una subfase, actualízalo solo ante incidencias críticas o interrupciones que requieran conservar el contexto. Mantén este archivo centrado en reglas permanentes.
-- Aprovecha el contexto y las evidencias vigentes. Repite una comprobación solo si cambió el estado relevante o hace falta para aceptar la fase. Lee los archivos necesarios, agrupa las consultas independientes y entrega informes breves con resultados y riesgos pendientes.
+- Aprovecha el contexto y las evidencias vigentes. Repite una comprobación solo si cambió el estado relevante o hace falta para aceptar la fase. Lee los archivos necesarios, agrupa las consultas independientes y comunica con brevedad los resultados y riesgos pendientes.

@@ -32,12 +32,17 @@
 
 - **1.2 Limpieza de archivos innecesarios.** Retirados los 12 archivos autorizados, entre copias estáticas, plantillas sin referencias activas, imágenes redundantes, archivos vacíos y la prueba unitaria de ejemplo. La revisión estática conservó las vistas y recursos activos. La suite Feature de PHPUnit pasó con una prueba y una aserción para `GET /`. El kernel de Laravel devolvió `200` para `GET /index` y `302` para `GET /home` como invitado. La verificación de Git se limita a estas bajas y este registro.
 
+- **1.3 Entorno de desarrollo.** Se prepararon `compose.yaml` y el Dockerfile con PHP 8.2.36, Composer 2.11.4, Node.js 24.24.0 y MySQL 8.4 LTS. Los servicios usan volúmenes separados, exponen la aplicación solo en loopback y mantienen el correo en `log`.
+
+- **1.4 Instalación reproducible.** Se construyó la imagen PHP, se creó la configuración local excluida por Git y se ejecutaron `composer install` y `npm ci` en volúmenes Linux. Se verificaron los requisitos de plataforma y la conexión a MySQL. Los manifiestos y archivos de bloqueo conservaron su contenido.
+
+- **1.5 Arranque y pruebas.** Un checkout temporal recién clonado reprodujo la instalación con los archivos de bloqueo, ejecutó las 12 migraciones en una base MySQL exclusiva de prueba y compiló Vite. `/` y `/index` respondieron `200` y `/home` redirigió al invitado con `302`. Se verificaron los cuatro recursos del manifiesto de Vite y Chrome sin interfaz cargó las imágenes, el CSS y el favicon. La suite completa de PHPUnit pasó con una prueba y una aserción tras retirar de `phpunit.xml` la referencia al directorio vacío `tests/Unit`.
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
 - La revocación o rotación de las credenciales antiguas sigue sin confirmarse. El inventario público cubre las referencias anunciadas. Pueden persistir copias antiguas, forks, cachés o referencias internas. Los datos para GitHub Support están preparados para evaluar una solicitud si procede.
-- **Pendiente para la fase 1.5.** Validar la instalación y el arranque reproducibles desde un checkout limpio, la compilación de Vite y la suite completa de PHPUnit. Revisar la declaración de `tests/Unit` en `phpunit.xml`, ya que esa carpeta perdió su único archivo versionado. Comprobar la carga de imágenes y del favicon en el navegador con el servidor configurado.
 
 ## Siguiente paso
 
-Revisar el diff de la subfase 1.2. Su commit y el inicio de la siguiente subfase requieren una autorización posterior.
+El cierre de la fase 1 queda listo para consolidarse en un commit local autorizado. El siguiente paso del roadmap es la fase 2, **Actualización de PHP y Laravel**.
