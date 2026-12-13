@@ -26,12 +26,16 @@
 | 0.7.6 | Se creó [AGENTS.md](AGENTS.md) como único archivo nuevo y se confirmó `main` → `origin/main`. |
 | 0.7.7 | Se incorporaron el roadmap oficial de las fases 0 a 21 y este registro de evidencias. En el cierre se revisaron y aprobaron los tres documentos, con ajustes de seguimiento, pruebas y herramientas de desarrollo. |
 
+## Fase 1 · Limpieza y preparación del proyecto
+
+- **1.1 Retirada de dependencias versionadas.** `git rm -r --cached` retiró del índice 7.772 archivos de `vendor/` y 1.101 de `node_modules/`. Los 8.873 archivos físicos se conservaron y ambas carpetas siguen excluidas por `.gitignore`. `composer.json`, `composer.lock`, `package.json` y `package-lock.json` conservaron su contenido y sus entradas en Git. La consolidación local de la subfase reúne únicamente las bajas de estas dos carpetas y esta actualización de `PROGRESS.md`.
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
 - La revocación o rotación de las credenciales antiguas sigue sin confirmarse. El inventario público cubre las referencias anunciadas. Pueden persistir copias antiguas, forks, cachés o referencias internas. Los datos para GitHub Support están preparados para evaluar una solicitud si procede.
-- `vendor/` y `node_modules/` siguen versionados, con 8.873 entradas en total verificadas en la fase 0.7.7. Su retirada y la verificación de una instalación reproducible se proponen para la fase 1.
+- Queda pendiente verificar la instalación y el arranque reproducibles desde los archivos de bloqueo en la fase 1.
 
 ## Siguiente paso
 
-La siguiente etapa es la fase 1, **Limpieza y preparación del proyecto**. Su inicio requiere una tarea separada tras consolidar el cierre documental.
+La subfase 1.1 se consolida con el commit local de la retirada y este registro. El inicio de la siguiente subfase requiere una tarea separada.
