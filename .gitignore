@@ -1,0 +1,65 @@
+# Environment and local credentials
+*.env
+*.env.*
+.env
+.env.*
+!/.env.example
+.envrc
+.envrc.*
+/auth.json
+/.composer/
+/.npmrc
+/.secrets/
+/config/*.local.php
+/storage/*.key
+
+# Composer and Node.js dependencies
+/vendor/
+/node_modules/
+!/composer.lock
+!/package-lock.json
+
+# Laravel and Vite generated files
+/public/build/
+/public/hot
+/public/storage
+/dist/
+/.vite/
+
+# Caches, logs and temporary files
+/.cache/
+/.npm/
+/.php-cs-fixer.cache
+/tmp/
+*.log
+*.log.*
+*.tmp
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# PHPUnit and coverage artifacts
+/.phpunit.cache/
+/.phpunit.result.cache
+/coverage/
+/test-results/
+
+# Local Docker configuration
+/.docker/
+/compose.override.yaml
+/compose.override.yml
+/compose.local.yaml
+/compose.local.yml
+/docker-compose.override.yaml
+/docker-compose.override.yml
+/docker-compose.local.yaml
+/docker-compose.local.yml
+
+# Local editor settings
+/.idea/
+/.vscode/*
+!/.vscode/extensions.json
+*.code-workspace
