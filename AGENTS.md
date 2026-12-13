@@ -27,5 +27,5 @@ Meet&Fit organiza actividades deportivas. Prioriza una experiencia fiable, un c�
 
 ## Continuidad y eficiencia
 
-- Al iniciar cada fase, consulta obligatoriamente `ROADMAP.md` para su alcance y `PROGRESS.md` para el estado y las evidencias. Al finalizarla, actualiza `PROGRESS.md`. Mantén este archivo centrado en reglas permanentes.
+- Al iniciar cada fase, consulta obligatoriamente `ROADMAP.md` para su alcance y `PROGRESS.md` para el estado y las evidencias. Actualiza `PROGRESS.md` al finalizar cada fase principal. Durante una subfase, actualízalo solo ante incidencias críticas o interrupciones que requieran conservar el contexto. Mantén este archivo centrado en reglas permanentes.
 - Aprovecha el contexto y las evidencias vigentes. Repite una comprobación solo si cambió el estado relevante o hace falta para aceptar la fase. Lee los archivos necesarios, agrupa las consultas independientes y entrega informes breves con resultados y riesgos pendientes.

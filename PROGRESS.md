@@ -30,12 +30,14 @@
 
 - **1.1 Retirada de dependencias versionadas.** `git rm -r --cached` retiró del índice 7.772 archivos de `vendor/` y 1.101 de `node_modules/`. Los 8.873 archivos físicos se conservaron y ambas carpetas siguen excluidas por `.gitignore`. `composer.json`, `composer.lock`, `package.json` y `package-lock.json` conservaron su contenido y sus entradas en Git. La consolidación local de la subfase reúne únicamente las bajas de estas dos carpetas y esta actualización de `PROGRESS.md`.
 
+- **1.2 Limpieza de archivos innecesarios.** Retirados los 12 archivos autorizados, entre copias estáticas, plantillas sin referencias activas, imágenes redundantes, archivos vacíos y la prueba unitaria de ejemplo. La revisión estática conservó las vistas y recursos activos. La suite Feature de PHPUnit pasó con una prueba y una aserción para `GET /`. El kernel de Laravel devolvió `200` para `GET /index` y `302` para `GET /home` como invitado. La verificación de Git se limita a estas bajas y este registro.
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
 - La revocación o rotación de las credenciales antiguas sigue sin confirmarse. El inventario público cubre las referencias anunciadas. Pueden persistir copias antiguas, forks, cachés o referencias internas. Los datos para GitHub Support están preparados para evaluar una solicitud si procede.
-- Queda pendiente verificar la instalación y el arranque reproducibles desde los archivos de bloqueo en la fase 1.
+- **Pendiente para la fase 1.5.** Validar la instalación y el arranque reproducibles desde un checkout limpio, la compilación de Vite y la suite completa de PHPUnit. Revisar la declaración de `tests/Unit` en `phpunit.xml`, ya que esa carpeta perdió su único archivo versionado. Comprobar la carga de imágenes y del favicon en el navegador con el servidor configurado.
 
 ## Siguiente paso
 
-La subfase 1.1 se consolida con el commit local de la retirada y este registro. El inicio de la siguiente subfase requiere una tarea separada.
+Revisar el diff de la subfase 1.2. Su commit y el inicio de la siguiente subfase requieren una autorización posterior.
