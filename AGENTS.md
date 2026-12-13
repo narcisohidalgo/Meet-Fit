@@ -1,0 +1,31 @@
+# AGENTS.md · Meet&Fit
+
+## Objetivo y tecnologías
+
+Meet&Fit organiza actividades deportivas. Prioriza una experiencia fiable, un código mantenible y una instalación reproducible para un proyecto de portfolio.
+
+- **Actual.** PHP (`^8.1`), Laravel 10 y Eloquent. Vistas Blade con Bootstrap 5 y Sass, compiladas con Vite 4. Composer y npm gestionan las dependencias. Las herramientas de desarrollo incluyen PHPUnit 10 y Laravel Pint.
+- **Planificado.** Modernizar el stack y el flujo de desarrollo por fases aprobadas. Las versiones objetivo y las migraciones pertenecen a `ROADMAP.md` cuando exista.
+
+## Arquitectura y calidad
+
+- Sigue la estructura MVC de Laravel. Declara las rutas en `routes/`, mantén los controladores centrados en HTTP y usa los modelos Eloquent para persistencia y relaciones. Extrae lógica cuando reduzca duplicación o complejidad real.
+- Reutiliza el código, los nombres del dominio y las convenciones del repositorio. Mantén las vistas centradas en presentación y valida y autoriza las operaciones del servidor antes de persistir datos. Conserva los contratos existentes salvo que la fase apruebe un cambio.
+- Mantén `composer.lock` y `package-lock.json`. Actualiza dependencias o retira artefactos versionados únicamente en la fase correspondiente.
+
+## Seguridad y autorizaciones
+
+- Trabaja en `Meet-Fit-Clean`. Mantén aislados el repositorio original, el respaldo y el espejo de saneamiento. Las copias preservadas sirven como insumos verificados. Evita trasladar `.git`, fusionar ramas antiguas o reutilizar su configuración de entorno.
+- Guarda los secretos fuera de Git. Usa valores ficticios en `.env.example` y conserva las reglas de exclusión de `.env` y sus variantes. Evita exponer credenciales en diffs, registros o informes. Crea el entorno local a partir de la plantilla con credenciales vigentes. Mantén `log` como transporte de correo predeterminado hasta configurar Mailpit.
+- Solicita autorización explícita antes de crear commits, hacer push, cambiar remotos, reescribir historial, eliminar datos o actuar sobre repositorios históricos o sistemas compartidos. Verifica el destino y limita la acción al alcance aprobado.
+
+## Fases, pruebas y aceptación
+
+- Confirma el objetivo, los archivos previstos y los criterios de aceptación de la fase activa. Aplica cambios acotados, revisa el diff y verifica el resultado antes de cerrar la fase.
+- Ejecuta las comprobaciones pertinentes al cambio. Usa `php artisan test` para cambios de PHP y `npm run build` si afecta a los recursos frontend. Añade pruebas cuando cubran un comportamiento nuevo o una regresión. Usa entornos y datos de prueba aislados.
+- Al cerrar, deja constancia del resultado, las verificaciones y los pendientes relevantes. Si una comprobación queda bloqueada, indica cuál y por qué.
+
+## Continuidad y eficiencia
+
+- Al iniciar cada fase, consulta obligatoriamente `ROADMAP.md` para su alcance y `PROGRESS.md` para el estado y las evidencias. Al finalizarla, actualiza `PROGRESS.md`. Mantén este archivo centrado en reglas permanentes.
+- Aprovecha el contexto y las evidencias vigentes. Repite una comprobación solo si cambió el estado relevante o hace falta para aceptar la fase. Lee los archivos necesarios, agrupa las consultas independientes y entrega informes breves con resultados y riesgos pendientes.
