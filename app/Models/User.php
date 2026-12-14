@@ -6,6 +6,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
@@ -44,15 +46,25 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
+    public function cambiarContrasena(string $password): void
+    {
+        $this->getConnection()->transaction(function () use ($password) {
+            $this->password = Hash::make($password);
+            $this->setRememberToken(Str::random(60));
+            $this->save();
+            $this->tokens()->delete();
+        });
+    }
+
     public function demandadas()
     {
-        //Relacion de muchos a uno
+        // Relacion de muchos a uno
         return $this->hasMany(Demandada::class, 'id_users', 'id');
     }
 
     public function participantes()
     {
-        //Relacion de muchos a uno
+        // Relacion de muchos a uno
         return $this->hasMany(Participante::class, 'id_users', 'id');
     }
 }

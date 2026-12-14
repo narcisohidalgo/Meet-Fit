@@ -41,6 +41,23 @@ class RouteServiceProvider extends ServiceProvider
      */
     protected function configureRateLimiting(): void
     {
+        foreach ([
+            'inicio-sesion' => 20,
+            'registro' => 6,
+            'solicitud-restablecimiento' => 6,
+            'restablecimiento' => 10,
+        ] as $nombre => $intentos) {
+            RateLimiter::for($nombre, fn (Request $request) => Limit::perMinute($intentos)->by($request->ip()));
+        }
+
+        foreach ([
+            'confirmacion-contrasena' => 10,
+            'modificacion-perfil' => 10,
+            'escritura-actividades' => 30,
+        ] as $nombre => $intentos) {
+            RateLimiter::for($nombre, fn (Request $request) => Limit::perMinute($intentos)->by($request->user()->id));
+        }
+
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });

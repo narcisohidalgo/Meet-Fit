@@ -4,7 +4,7 @@
 
 
 
-<form class="border p-5" id="form-confirmar-R" action="/reservar" method="GET">
+<form class="border p-5" id="form-confirmar-R" action="{{ route('actividades.guardar') }}" method="POST">
     @csrf
 
     <div class="row">
@@ -85,7 +85,7 @@
                     municipioSelector.append('<option value="">Seleccione Municipio</option>');
 
                     $.each(data, function (index, municipio) {
-                        municipioSelector.append(`<option value="${municipio.id}">${municipio.nombre}</option>`);
+                        municipioSelector.append(new Option(municipio.nombre, municipio.id));
                     });
                 }
             });
@@ -104,7 +104,7 @@
                     lugarSelector.append('<option value="">Seleccione Lugar</option>');
 
                     $.each(data, function (index, lugar) {
-                        lugarSelector.append(`<option value="${lugar.id}">${lugar.nombre}</option>`);
+                        lugarSelector.append(new Option(lugar.nombre, lugar.id));
                     });
                 }
             });

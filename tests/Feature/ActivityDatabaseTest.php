@@ -63,10 +63,10 @@ class ActivityDatabaseTest extends TestCase
         $actividad = $this->actividad('2026-12-14');
         $usuario = User::factory()->create();
 
-        $this->actingAs($usuario);
+        $this->actingAs($usuario)->withSession(['_token' => 'fixture-token']);
 
-        $this->get('/unirse/id='.$actividad->id)->assertRedirect('/todasactividades');
-        $this->get('/unirse/id='.$actividad->id)->assertRedirect('/todasactividades');
+        $this->post('/unirse/id='.$actividad->id, ['_token' => 'fixture-token'])->assertRedirect('/todasactividades');
+        $this->post('/unirse/id='.$actividad->id, ['_token' => 'fixture-token'])->assertRedirect('/todasactividades');
 
         $this->assertSame(1, $actividad->participantes()->count());
         $this->assertTrue($usuario->participantes()->sole()->usuarios->is($usuario));
@@ -77,14 +77,14 @@ class ActivityDatabaseTest extends TestCase
     public function test_new_activities_reject_an_invalid_date_and_index_a_valid_date(): void
     {
         $fixture = $this->actividad('2026-12-14');
-        $this->actingAs($fixture->usuario);
+        $this->actingAs($fixture->usuario)->withSession(['_token' => 'fixture-token']);
 
         $data = ['hora' => '12:00', 'actividad' => $fixture->id_actividad, 'lugar' => $fixture->id_lugar];
 
-        $this->get('/reservar?'.http_build_query($data + ['dia' => '2026-02-31']))
+        $this->post('/reservar', $data + ['dia' => '2026-02-31', '_token' => 'fixture-token'])
             ->assertSessionHasErrors('dia');
 
-        $this->get('/reservar?'.http_build_query($data + ['dia' => '2026-12-16']))
+        $this->post('/reservar', $data + ['dia' => '2026-12-16', '_token' => 'fixture-token'])
             ->assertRedirect('/misactividades');
 
         $this->assertDatabaseCount('actdemandada', 2);
@@ -98,7 +98,7 @@ class ActivityDatabaseTest extends TestCase
         $usuario = User::factory()->create();
         $inscrita->participantes()->create(['id_users' => $usuario->id]);
 
-        $this->actingAs($usuario);
+        $this->actingAs($usuario)->withSession(['_token' => 'fixture-token']);
 
         $estados = fn ($actividades) => $actividades->pluck('unido', 'id')->all() === [
             $inscrita->id => true,
@@ -127,7 +127,7 @@ class ActivityDatabaseTest extends TestCase
         $usuario = User::factory()->create(['name' => 'Participante de prueba']);
         $actividad->participantes()->create(['id_users' => $usuario->id]);
 
-        $this->get('/nombreParticipantes/id='.$actividad->id)
+        $this->actingAs($usuario)->get('/nombreParticipantes/id='.$actividad->id)
             ->assertOk()
             ->assertViewIs('participantes')
             ->assertViewHas('participantes', ['Participante de prueba']);
@@ -147,7 +147,7 @@ class ActivityDatabaseTest extends TestCase
         $actividad = $this->actividad('2026-12-14');
         $usuario = User::factory()->create();
         $actividad->participantes()->create(['id_users' => $usuario->id]);
-        $this->actingAs($usuario);
+        $this->actingAs($usuario)->withSession(['_token' => 'fixture-token']);
 
         DB::enableQueryLog();
         $this->get('/todasactividades')->assertOk();
@@ -172,10 +172,10 @@ class ActivityDatabaseTest extends TestCase
 
         $ruta = route('eliminar', ['id' => $actividad->id]);
 
-        $this->get($ruta)->assertRedirect(route('login'));
-        $this->actingAs($otroUsuario)->get($ruta)->assertNotFound();
+        $this->withSession(['_token' => 'fixture-token'])->delete($ruta, ['_token' => 'fixture-token'])->assertRedirect(route('login'));
+        $this->actingAs($otroUsuario)->delete($ruta, ['_token' => 'fixture-token'])->assertNotFound();
         $this->assertModelExists($actividad);
-        $this->actingAs($actividad->usuario)->get($ruta)
+        $this->actingAs($actividad->usuario)->delete($ruta, ['_token' => 'fixture-token'])
             ->assertRedirect('/misactividades')
             ->assertSessionHas('success', 'Actividad eliminada correctamente');
         $this->assertModelMissing($actividad);
@@ -203,6 +203,7 @@ class ActivityDatabaseTest extends TestCase
 
         $this->assertSame('Nombre modificado', $usuario->fresh()->name);
         $this->assertTrue(Hash::check('password', $usuario->fresh()->password));
+        $usuario->createToken('fixture');
 
         $this->from(route('perfil'))->post($ruta, [
             '_token' => 'fixture-token',
@@ -213,6 +214,59 @@ class ActivityDatabaseTest extends TestCase
         ])->assertRedirect(route('perfil'))->assertSessionHasNoErrors();
 
         $this->assertTrue(Hash::check('contrasena-ficticia', $usuario->fresh()->password));
+        $this->assertSame(0, $usuario->tokens()->count());
+    }
+
+    public function test_writes_require_the_intended_http_method_and_csrf_token(): void
+    {
+        $actividad = $this->actividad('2026-12-14');
+        $this->actingAs($actividad->usuario);
+
+        foreach (['/reservar', route('unirse', ['id' => $actividad->id]), route('eliminar', ['id' => $actividad->id])] as $uri) {
+            $this->get($uri)->assertMethodNotAllowed();
+        }
+
+        $this->post('/reservar')->assertStatus(419);
+        $this->post(route('unirse', ['id' => $actividad->id]))->assertStatus(419);
+        $this->delete(route('eliminar', ['id' => $actividad->id]))->assertStatus(419);
+
+        $this->assertDatabaseCount('actdemandada', 1);
+        $this->assertDatabaseCount('participante', 0);
+    }
+
+    public function test_public_catalogue_hides_participant_names_from_guests(): void
+    {
+        $actividad = $this->actividad('2026-12-14');
+        $usuario = User::factory()->create(['name' => 'Nombre reservado']);
+        $actividad->participantes()->create(['id_users' => $usuario->id]);
+
+        $this->get('/todasactividades')->assertOk()->assertDontSee('Nombre reservado')->assertDontSee('data-participantes-url');
+        $this->getJson(route('participantes.json', ['id' => $actividad->id]))->assertUnauthorized();
+        $this->get('/nombreParticipantes/id='.$actividad->id)->assertRedirect(route('login'));
+
+        $otroUsuario = User::factory()->create();
+        $this->actingAs($otroUsuario)->getJson(route('participantes.json', ['id' => $actividad->id]))->assertNotFound();
+        $this->get('/todasactividades')->assertOk()->assertDontSee('data-participantes-url');
+
+        $this->actingAs($actividad->usuario)->getJson(route('participantes.json', ['id' => $actividad->id]))
+            ->assertOk()->assertJsonPath('participantes.0', 'Nombre reservado');
+        $this->actingAs($usuario)->getJson(route('participantes.json', ['id' => $actividad->id]))
+            ->assertOk()->assertJsonPath('participantes.0', 'Nombre reservado');
+    }
+
+    public function test_invalid_profile_data_never_flashes_new_password_fields(): void
+    {
+        $usuario = User::factory()->create();
+        $this->actingAs($usuario)->withSession(['_token' => 'fixture-token'])
+            ->post(route('perfil.modificar'), [
+                '_token' => 'fixture-token',
+                'nombre' => 'Perfil de prueba',
+                'current_password' => 'incorrecta',
+                'new_password' => 'frase-ficticia-de-prueba',
+                'new_password_confirmation' => 'frase-ficticia-de-prueba',
+            ])->assertSessionHasErrors('current_password')
+            ->assertSessionMissing('_old_input.new_password')
+            ->assertSessionMissing('_old_input.new_password_confirmation');
     }
 
     private function actividad(string $dia): Demandada

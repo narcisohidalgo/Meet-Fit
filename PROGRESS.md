@@ -62,6 +62,13 @@
 - **Contratos.** Se conservaron las URI, los verbos y los nombres de las rutas funcionales, las vistas y la estructura JSON. Se retiraron las declaraciones de /sucio y /api/allactivities, cuyos métodos no existían. Los flujos personales pasan por la sesión existente y la eliminación se limita a las actividades del propietario. El filtro muestra el mismo estado de inscripción que el listado.
 - **Validación.** En MySQL aislado, la consulta del catálogo realizó cinco consultas para una y para ocho actividades, verificó la respuesta HTML y JSON y registró un único correo al repetir la inscripción. Se verificaron la caché y el inventario de rutas. PHPUnit pasó con 13 pruebas y 71 aserciones. Pint pasó en los 11 archivos PHP modificados. Los métodos heredados de escritura conservan sus verbos para mantener los contratos de la interfaz actual.
 
+## Fase 6 · Autenticación, autorización y seguridad
+
+- **Escrituras y datos personales.** Las altas e inscripciones usan POST, las bajas usan DELETE y las tres operaciones pasan por la protección CSRF. Solo el propietario elimina una actividad. La lista de participantes en HTML y JSON requiere ser organizador o participante. Los nombres se renderizan como texto y se retiraron las rutas de diagnóstico.
+- **Cuentas, sesiones y API.** Se añadió una política de contraseñas nuevas con 12 caracteres de mínimo y 72 bytes de máximo, límites por operación y recuperación con respuesta indistinta. El cambio o restablecimiento invalida las sesiones anteriores, rota el token de recuerdo y revoca los tokens de API. Sanctum exige un token Bearer vigente y aplica un máximo de 30 días. Se habilitaron encabezados defensivos, cookies seguras por defecto en producción y se cerró CORS.
+- **Correo y datos de desarrollo.** La recuperación en producción requiere un transporte distinto de log o array. El correo local sigue en log y los seeders de demostración se limitan a desarrollo o pruebas, con contraseñas aleatorias para las cuentas generadas. La matriz de acceso y la configuración quedan en [docs/seguridad.md](docs/seguridad.md).
+- **Validación.** En Docker, 24 pruebas con 155 aserciones y Pint correcto en los 28 archivos PHP revisados. Chrome verificó con MySQL aislado el catálogo de invitado, el modal con nombres literales y los formularios de alta y baja. Vite compiló desde el bloqueo npm. Las auditorías de Composer y npm no devolvieron avisos para los paquetes bloqueados.
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
@@ -69,4 +76,4 @@
 
 ## Siguiente paso
 
-La fase 5 queda cerrada en la rama `feature/modernization`. El siguiente paso del roadmap es la fase 6, **Autenticación, autorización y seguridad**.
+La fase 6 queda cerrada en la rama `feature/modernization`. El siguiente paso del roadmap es la fase 7, **Gestión de perfiles de usuario**.

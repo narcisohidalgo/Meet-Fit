@@ -1,0 +1,27 @@
+# Seguridad de Meet&Fit
+
+## Matriz de acceso
+
+| Operación | Acceso |
+| --- | --- |
+| Portada, catálogo, filtros y catálogos de ubicación | Público. El filtro POST conserva la protección CSRF. |
+| Formulario de alta, actividades propias e inscripciones del usuario | Sesión web. Las consultas personales se limitan a la cuenta actual. |
+| Crear actividad e inscribirse | Sesión web, POST y protección CSRF. La inscripción es idempotente. |
+| Eliminar una actividad | Sesión web del propietario, DELETE y protección CSRF. |
+| Nombres de participantes en HTML y JSON | Organizador o participante inscrito. El recurso queda fuera del alcance de otros usuarios. |
+| Consultar y modificar el perfil | Sesión de la cuenta actual. La modificación exige la contraseña actual y protección CSRF. |
+| Consultar `/api/user` | Token Bearer de Sanctum vigente. La respuesta contiene solo los campos previstos de la cuenta del token. |
+
+## Controles de cuenta
+
+- Las contraseñas nuevas requieren al menos 12 caracteres y admiten hasta 72 bytes con bcrypt. El inicio de sesión sigue aceptando las contraseñas históricas válidas.
+- El inicio de sesión, registro, recuperación, confirmación y escrituras autenticadas tienen límites separados. Las solicitudes de recuperación reciben el mismo mensaje para cualquier dirección válida y el enlace usa el dominio de `APP_URL`.
+- Al cambiar o restablecer la contraseña se rota el token de recuerdo y se revocan los tokens de API. Laravel verifica la contraseña de las sesiones existentes en las siguientes peticiones. El cambio desde el perfil renueva la sesión actual. Los tokens de Sanctum caducan a los 30 días de su emisión.
+- Los formularios de escritura requieren CSRF y los valores de participantes y catálogos se insertan como texto. Las respuestas incluyen controles de caché, encuadre, tipo de contenido y origen de formularios. CORS queda cerrado por defecto para navegadores de otros orígenes.
+
+## Configuración y datos de desarrollo
+
+- En producción configura `APP_URL` con el dominio canónico HTTPS, `APP_ENV=production` y `APP_DEBUG=false`. Mantén las cookies seguras y configura el proxy de confianza de acuerdo con la topología real.
+- El correo de desarrollo usa `log`. Mantén los registros de desarrollo protegidos, porque los enlaces de recuperación incluyen tokens de un solo uso. En producción, la recuperación solo emite enlaces cuando se configura un transporte distinto de log o array. Usa un transporte privado y autorizado.
+- Los seeders de demostración se reservan al desarrollo y las pruebas. Las cuentas nuevas de demostración se generan con contraseñas aleatorias. Si una base antigua contiene cuentas de demostración, revisa y rota sus credenciales antes de reutilizarla.
+- Las pruebas de esta fase usaron una base aislada y datos ficticios. El estado de la rotación de credenciales históricas se recoge en `PROGRESS.md`.

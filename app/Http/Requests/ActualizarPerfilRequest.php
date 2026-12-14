@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class ActualizarPerfilRequest extends FormRequest
 {
@@ -11,7 +12,7 @@ class ActualizarPerfilRequest extends FormRequest
         return [
             'nombre' => ['required', 'string', 'max:255'],
             'current_password' => ['required', 'current_password:web'],
-            'new_password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'new_password' => ['nullable', 'confirmed', Password::defaults()],
         ];
     }
 

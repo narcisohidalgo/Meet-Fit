@@ -6,7 +6,6 @@ use App\Http\Requests\ActualizarPerfilRequest;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 
 class PerfilUsuarioController extends Controller
 {
@@ -23,10 +22,11 @@ class PerfilUsuarioController extends Controller
         $usuario->name = $datos['nombre'];
 
         if (isset($datos['new_password'])) {
-            $usuario->password = Hash::make($datos['new_password']);
+            $usuario->cambiarContrasena($datos['new_password']);
+            $request->session()->regenerate();
+        } else {
+            $usuario->save();
         }
-
-        $usuario->save();
 
         return back()->with('success', 'Perfil actualizado exitosamente.');
     }

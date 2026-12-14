@@ -1,10 +1,3 @@
-<!--if user->id in $actividad->participantes:
-boton unido
-else:
-boton unirse
--->
-
-
 @include('includes.header')
 
 <script>
@@ -89,27 +82,20 @@ boton unirse
             <td>{{ $actividad->lugar->nombre }}</td>
          
 
-            <td><button class="btn btn-primary btn-ver-participantes" data-actividad-id="{{ $actividad->id }}">Ver</button>
+            <td>
+                @if (Auth::check() && ($actividad->unido || Auth::id() == $actividad->id_users))
+                    <button class="btn btn-primary" type="button" data-participantes-url="{{ route('participantes.json', ['id' => $actividad->id]) }}">Ver</button>
+                @endif
             </td>
-
-            <!-- Modal -->
-            <div class="modal fade" id="modalParticipantes" tabindex="-1" role="dialog"
-                aria-labelledby="modalParticipantesLabel" aria-hidden="true">
-                <div class="modal-dialog" role="document">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="modalParticipantesLabel">Participantes de la Actividad</h5>
-                        </div>
-                        <div class="modal-body" id="modalParticipantesContent">
-                            <!-- Contenido dinámico de participantes se cargará aquí -->
-                        </div>
-                    </div>
-                </div>
-            </div>
 
             @if (Auth::check())
                 @if ($actividad->unido == false)
-                    <td><a class="btn btn-secondary btn-md" href="unirse/id={{ $actividad->id }}">Unirse</a></td>
+                    <td>
+                        <form method="POST" action="{{ route('unirse', ['id' => $actividad->id]) }}">
+                            @csrf
+                            <button class="btn btn-secondary btn-md" type="submit">Unirse</button>
+                        </form>
+                    </td>
                 @else
                     <td><a class="btn btn-success">Unido</a></td>
                 @endif
@@ -123,71 +109,8 @@ boton unirse
     @endisset
 </table>
 
-<!--
-
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        var buttons = document.querySelectorAll('.btn-ver-participantes');
-
-        buttons.forEach(function(button) {
-            button.addEventListener('click', function() {
-                var actividadId = button.getAttribute('data-actividad-id');
-
-                fetch('/obtener-participantes/' + actividadId)
-                    .then(response => response.json())
-                    .then(data => {
-                        var modalBody = document.getElementById(
-                        'modalParticipantesContent');
-                        modalBody.innerHTML = '<ul>' + data.participantes.join(
-                            '</li><li>') + '</li></ul>';
-                        $('#modalParticipantes').modal('show');
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                    });
-            });
-        });
-    });
-</script>
-
--->
-
-
-<!-- SEGUNDO SCRIPT PARA CERRAR EL POPUP  -->
-
-
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        var buttons = document.querySelectorAll('.btn-ver-participantes');
-
-        buttons.forEach(function(button) {
-            button.addEventListener('click', function() {
-                var actividadId = button.getAttribute('data-actividad-id');
-
-                fetch('/obtener-participantes/' + actividadId)
-                    .then(response => response.json())
-                    .then(data => {
-                        var modalBody = document.getElementById(
-                        'modalParticipantesContent');
-                        modalBody.innerHTML = '<li>' + data.participantes.join(
-                            '</li><li>') + '</li>';
-                        $('#modalParticipantes').modal('show');
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                    });
-            });
-        });
-
-        // Cerrar el modal al presionar el botón "Cerrar"
-        $('#modalParticipantes').on('hidden.bs.modal', function() {
-            $(this).find('.modal-body').html(''); // Limpiar el contenido al cerrar el modal
-        });
-    });
-</script>
-
-
-
-
+@auth
+    @include('includes.modal_participantes')
+@endauth
 
 @include('includes.footer')
