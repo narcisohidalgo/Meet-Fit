@@ -269,6 +269,100 @@ class ActivityDatabaseTest extends TestCase
             ->assertSessionMissing('_old_input.new_password_confirmation');
     }
 
+    public function test_a_profile_requires_authentication_and_only_displays_the_signed_in_account(): void
+    {
+        $titular = User::factory()->create(['email' => 'titular@example.test']);
+        $otro = User::factory()->create(['email' => 'otra-cuenta@example.test']);
+
+        $this->get(route('perfil'))->assertRedirect(route('login'));
+        $this->withSession(['_token' => 'fixture-token'])
+            ->post(route('perfil.modificar'), ['_token' => 'fixture-token'])
+            ->assertRedirect(route('login'));
+
+        $this->actingAs($titular)->get(route('perfil', ['user_id' => $otro->id]))
+            ->assertOk()
+            ->assertSee($titular->email)
+            ->assertDontSee($otro->email)
+            ->assertDontSee($titular->password)
+            ->assertDontSee($titular->getRememberToken())
+            ->assertHeader('Cache-Control', 'no-store, private');
+    }
+
+    public function test_the_owner_can_update_and_clear_the_optional_surname(): void
+    {
+        $titular = User::factory()->create(['apellidos' => 'Anterior']);
+        $ruta = route('perfil.modificar');
+
+        $this->actingAs($titular)->withSession(['_token' => 'fixture-token']);
+        $this->post($ruta, [
+            '_token' => 'fixture-token',
+            'seccion' => 'datos',
+            'nombre' => '  Carmen  ',
+            'apellidos' => '  García-López  ',
+            'current_password' => 'password',
+        ])->assertRedirect(route('perfil'))->assertSessionHasNoErrors();
+
+        $this->assertSame('Carmen', $titular->fresh()->name);
+        $this->assertSame('García-López', $titular->fresh()->apellidos);
+
+        $this->post($ruta, [
+            '_token' => 'fixture-token',
+            'seccion' => 'datos',
+            'nombre' => 'Carmen',
+            'apellidos' => '',
+            'current_password' => 'password',
+        ])->assertRedirect(route('perfil'))->assertSessionHasNoErrors();
+
+        $this->assertNull($titular->fresh()->apellidos);
+    }
+
+    public function test_profile_validation_preserves_existing_data_and_rejects_identity_fields(): void
+    {
+        $titular = User::factory()->create();
+        $otro = User::factory()->create();
+        $ruta = route('perfil.modificar');
+        $this->actingAs($titular)->withSession(['_token' => 'fixture-token']);
+        $base = ['_token' => 'fixture-token', 'seccion' => 'datos', 'current_password' => 'password'];
+
+        $this->post($ruta, $base + ['nombre' => '   ', 'apellidos' => str_repeat('á', 192)])
+            ->assertSessionHasErrors(['nombre', 'apellidos']);
+
+        $this->post($ruta, $base + [
+            'nombre' => 'Nombre modificado',
+            'user_id' => $otro->id,
+            'email' => 'otro@example.test',
+            'tipo' => 'admin',
+        ])->assertSessionHasErrors(['user_id', 'email', 'tipo']);
+
+        $this->assertSame($titular->name, $titular->fresh()->name);
+        $this->assertSame($titular->apellidos, $titular->fresh()->apellidos);
+        $this->assertSame($titular->email, $titular->fresh()->email);
+        $this->assertSame($otro->name, $otro->fresh()->name);
+    }
+
+    public function test_changing_only_the_password_preserves_the_profile_details(): void
+    {
+        $titular = User::factory()->create();
+        $datos = $titular->only(['name', 'apellidos', 'email']);
+        $ruta = route('perfil.modificar');
+        $this->actingAs($titular)->withSession(['_token' => 'fixture-token']);
+
+        $this->post($ruta, [
+            '_token' => 'fixture-token', 'seccion' => 'contrasena', 'current_password' => 'password',
+        ])->assertSessionHasErrors('new_password');
+
+        $this->post($ruta, [
+            '_token' => 'fixture-token',
+            'seccion' => 'contrasena',
+            'current_password' => 'password',
+            'new_password' => 'frase ficticia para perfil',
+            'new_password_confirmation' => 'frase ficticia para perfil',
+        ])->assertRedirect(route('perfil'))->assertSessionHasNoErrors();
+
+        $this->assertSame($datos, $titular->fresh()->only(['name', 'apellidos', 'email']));
+        $this->assertTrue(Hash::check('frase ficticia para perfil', $titular->fresh()->password));
+    }
+
     private function actividad(string $dia): Demandada
     {
         $usuario = User::factory()->create();

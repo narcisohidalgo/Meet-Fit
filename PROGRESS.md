@@ -69,6 +69,12 @@
 - **Correo y datos de desarrollo.** La recuperación en producción requiere un transporte distinto de log o array. El correo local sigue en log y los seeders de demostración se limitan a desarrollo o pruebas, con contraseñas aleatorias para las cuentas generadas. La matriz de acceso y la configuración quedan en [docs/seguridad.md](docs/seguridad.md).
 - **Validación.** En Docker, 24 pruebas con 155 aserciones y Pint correcto en los 28 archivos PHP revisados. Chrome verificó con MySQL aislado el catálogo de invitado, el modal con nombres literales y los formularios de alta y baja. Vite compiló desde el bloqueo npm. Las auditorías de Composer y npm no devolvieron avisos para los paquetes bloqueados.
 
+## Fase 7 · Gestión de perfiles de usuario
+
+- **Flujo.** El perfil privado muestra el correo de la cuenta en modo de solo lectura y permite editar el nombre y los apellidos opcionales. Se separó el formulario de datos del cambio de contraseña, conservando el endpoint y la confirmación con la contraseña actual.
+- **Validación y titularidad.** Los nombres respetan el límite del esquema y los apellidos se pueden borrar. La sesión identifica a la persona titular. Las solicitudes que intentan indicar otra cuenta o modificar el correo, el tipo de usuario o el estado de verificación se rechazan. El perfil se sirve con caché privada y sin almacenamiento.
+- **Evidencias.** Pasaron 28 pruebas y 193 aserciones, incluido el acceso de la persona titular, el rechazo a invitados, datos inválidos y campos de identidad, y la preservación de datos al cambiar solo la contraseña. Pint pasó en el PHP modificado. Vite compiló y Chrome completó ambos formularios en móvil y escritorio con MySQL aislado.
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
@@ -76,4 +82,4 @@
 
 ## Siguiente paso
 
-La fase 6 queda cerrada en la rama `feature/modernization`. El siguiente paso del roadmap es la fase 7, **Gestión de perfiles de usuario**.
+La fase 7 queda cerrada en la rama `feature/modernization`. El siguiente paso del roadmap es la fase 8, **Gestión de actividades deportivas**.

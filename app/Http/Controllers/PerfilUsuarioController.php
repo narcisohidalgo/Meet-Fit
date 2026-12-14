@@ -19,7 +19,13 @@ class PerfilUsuarioController extends Controller
         $usuario = $request->user();
         $datos = $request->validated();
 
-        $usuario->name = $datos['nombre'];
+        if (isset($datos['nombre'])) {
+            $usuario->name = $datos['nombre'];
+        }
+
+        if (array_key_exists('apellidos', $datos)) {
+            $usuario->apellidos = $datos['apellidos'];
+        }
 
         if (isset($datos['new_password'])) {
             $usuario->cambiarContrasena($datos['new_password']);
@@ -28,6 +34,6 @@ class PerfilUsuarioController extends Controller
             $usuario->save();
         }
 
-        return back()->with('success', 'Perfil actualizado exitosamente.');
+        return redirect()->route('perfil')->with('success', 'Perfil actualizado exitosamente.');
     }
 }

@@ -10,9 +10,16 @@ class ActualizarPerfilRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nombre' => ['required', 'string', 'max:255'],
+            'seccion' => ['sometimes', 'in:datos,contrasena'],
+            'nombre' => ['required_without:new_password', 'required_if:seccion,datos', 'nullable', 'string', 'max:191'],
+            'apellidos' => ['sometimes', 'nullable', 'string', 'max:191'],
+            'id' => ['prohibited'],
+            'user_id' => ['prohibited'],
+            'email' => ['prohibited'],
+            'tipo' => ['prohibited'],
+            'email_verified_at' => ['prohibited'],
             'current_password' => ['required', 'current_password:web'],
-            'new_password' => ['nullable', 'confirmed', Password::defaults()],
+            'new_password' => ['required_if:seccion,contrasena', 'nullable', 'confirmed', Password::defaults()],
         ];
     }
 
