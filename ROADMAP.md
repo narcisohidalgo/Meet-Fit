@@ -10,8 +10,8 @@ El orden y los objetivos generales son los del roadmap oficial. Las dependencias
 
 | Estado | Alcance |
 | --- | --- |
-| Actual | Laravel 10 con PHP `^8.1`, Eloquent y Blade. Bootstrap 5 y Sass compilados con Vite 4. Composer y npm para dependencias, PHPUnit 10 y Laravel Pint para desarrollo. MySQL figura como conexión de ejemplo. |
-| Previsto | PHP 8.5 y Laravel 13, previa validación de compatibilidad. Blade, Bootstrap y Vite actualizados. MySQL 8.4 LTS, Leaflet, Docker Compose, Mailpit y GitHub Actions. Pruebas unitarias, funcionales, de integración y de seguridad. |
+| Actual | PHP 8.5, Laravel 13, Eloquent y Blade. Bootstrap 5 y Sass compilados con Vite 4. Composer y npm para dependencias, PHPUnit 12 y Laravel Pint para desarrollo. Docker Compose con MySQL 8.4 LTS para desarrollo local. |
+| Previsto | Actualizar Blade, Bootstrap y Vite. Incorporar Leaflet, Mailpit y GitHub Actions, consolidar Docker Compose y MySQL 8.4 LTS, y ampliar las pruebas unitarias, funcionales, de integración y de seguridad. |
 
 ## Fases oficiales
 

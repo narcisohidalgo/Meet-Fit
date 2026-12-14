@@ -5,7 +5,7 @@
 - **Entorno activo.** `Meet-Fit-Clean`, rama local `feature/modernization` creada desde el commit saneado `f03e13f4cfa6ea7eb48fb0588b7b2c31868e5430`. `main` y `origin/main` apuntan a ese commit y `main` sigue a `origin/main`.
 - **Publicación verificada en 0.7.4.** GitHub anunciaba únicamente `main` en ese commit. Los seis commits publicados coincidían con el clon limpio.
 - **Documentación.** `AGENTS.md`, `ROADMAP.md` y `PROGRESS.md` fueron revisados y aprobados. El commit local de estos tres documentos consolida el cierre documental de la fase 0.
-- **Tecnología.** El stack efectivo sigue siendo Laravel 10 y PHP `^8.1` con Blade, Bootstrap 5, Sass y Vite 4. PHP 8.5 y Laravel 13 son objetivos previstos sujetos a compatibilidad. [ROADMAP.md](ROADMAP.md) registra el resto de la orientación tecnológica y las 22 fases oficiales.
+- **Tecnología de partida.** Laravel 10 y PHP ^8.1 con Blade, Bootstrap 5, Sass y Vite 4. La fase 2 registra la actualización del backend.
 
 ## Evidencias de fases completadas
 
@@ -38,6 +38,12 @@
 
 - **1.5 Arranque y pruebas.** Un checkout temporal recién clonado reprodujo la instalación con los archivos de bloqueo, ejecutó las 12 migraciones en una base MySQL exclusiva de prueba y compiló Vite. `/` y `/index` respondieron `200` y `/home` redirigió al invitado con `302`. Se verificaron los cuatro recursos del manifiesto de Vite y Chrome sin interfaz cargó las imágenes, el CSS y el favicon. La suite completa de PHPUnit pasó con una prueba y una aserción tras retirar de `phpunit.xml` la referencia al directorio vacío `tests/Unit`.
 
+## Fase 2 · Actualización de PHP y Laravel
+
+- **Estrategia.** Composer descartó todas las versiones disponibles de Laravel 11 por avisos de seguridad. Se aplicaron los cambios pertinentes de su guía y se verificó Laravel 12.77.0 con PHP 8.3.37 y después con PHP 8.5.13. En PHP 8.5 se identificó y corrigió el uso de una constante obsoleta de PDO.
+- **Resultado.** PHP 8.5.13 en Docker, Laravel 13.46.0, Sanctum 4.5.0, Tinker 3.2.0 y PHPUnit 12.5.48. Se mantuvieron Laravel UI y la estructura MVC existente. Se actualizaron la protección CSRF, la configuración de Sanctum y el esquema de PHPUnit.
+- **Validación.** Instalación de Composer desde el archivo de bloqueo en un volumen vacío, requisitos de plataforma correctos y auditoría sin avisos publicados para los paquetes bloqueados. Las 12 migraciones se ejecutaron en MySQL 8.4 de prueba. Vite compiló con el bloqueo npm existente. La suite pasó con 5 pruebas y 16 aserciones, incluido acceso web con CSRF, autenticación de la API con Sanctum y renderizado del correo. Las pruebas que migran usan SQLite en memoria y el entorno de desarrollo mantiene el correo en log.
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
@@ -45,4 +51,4 @@
 
 ## Siguiente paso
 
-El cierre de la fase 1 queda listo para consolidarse en un commit local autorizado. El siguiente paso del roadmap es la fase 2, **Actualización de PHP y Laravel**.
+La fase 2 queda cerrada en la rama `feature/modernization`. El siguiente paso del roadmap es la fase 3, **Modernización del frontend**.

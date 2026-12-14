@@ -4,7 +4,7 @@
 
 Meet&Fit organiza actividades deportivas. Prioriza una experiencia fiable, un código mantenible y una instalación reproducible para un proyecto de portfolio.
 
-- **Actual.** PHP (`^8.1`), Laravel 10 y Eloquent. Vistas Blade con Bootstrap 5 y Sass, compiladas con Vite 4. Composer y npm gestionan las dependencias. Las herramientas de desarrollo incluyen PHPUnit 10 y Laravel Pint.
+- **Actual.** PHP (`^8.5`), Laravel 13 y Eloquent. Vistas Blade con Bootstrap 5 y Sass, compiladas con Vite 4. Composer y npm gestionan las dependencias. Las herramientas de desarrollo incluyen PHPUnit 12 y Laravel Pint.
 - **Planificado.** Modernizar el stack y el flujo de desarrollo por fases aprobadas. Las versiones objetivo y las migraciones pertenecen a `ROADMAP.md` cuando exista.
 
 ## Arquitectura y calidad
@@ -28,4 +28,4 @@ Meet&Fit organiza actividades deportivas. Prioriza una experiencia fiable, un c�
 ## Continuidad y eficiencia
 
 - Al iniciar cada fase, consulta obligatoriamente `ROADMAP.md` para su alcance y `PROGRESS.md` para el estado y las evidencias. Actualiza `PROGRESS.md` al finalizar cada fase principal. Durante una subfase, actualízalo solo ante incidencias críticas o interrupciones que requieran conservar el contexto. Mantén este archivo centrado en reglas permanentes.
-- Aprovecha el contexto y las evidencias vigentes. Repite una comprobación solo si cambió el estado relevante o hace falta para aceptar la fase. Lee los archivos necesarios, agrupa las consultas independientes y comunica con brevedad los resultados y riesgos pendientes.
+- Aprovecha el contexto y las evidencias vigentes. Limita el contexto, las instrucciones, las consultas y las salidas a lo necesario. Prefiere comandos sencillos y agrupa operaciones relacionadas cuando sea seguro. Repite una verificación válida solo con justificación técnica. Mantén la seguridad, la calidad y la cobertura de pruebas.
