@@ -11,6 +11,8 @@ use App\Models\Provincia;
 use App\Models\User;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -50,9 +52,8 @@ class ActivityDatabaseTest extends TestCase
                 'provincia_nombre' => '',
             ])
             ->assertOk()
-            ->assertViewHas('todasactividades', fn ($actividades) =>
-                $actividades->modelKeys() === [$fixture->id, $iso->id]
-                && !$actividades->contains($other)
+            ->assertViewHas('todasactividades', fn ($actividades) => $actividades->modelKeys() === [$fixture->id, $iso->id]
+                && ! $actividades->contains($other)
             );
     }
 
@@ -90,6 +91,129 @@ class ActivityDatabaseTest extends TestCase
         $this->assertDatabaseHas('actdemandada', ['dia' => '2026-12-16', 'fecha' => '2026-12-16']);
     }
 
+    public function test_the_catalogue_and_filter_report_the_same_registration_state(): void
+    {
+        $inscrita = $this->actividad('2026-12-14');
+        $otra = Demandada::create($inscrita->only(['dia', 'hora', 'id_users', 'id_actividad', 'id_lugar']));
+        $usuario = User::factory()->create();
+        $inscrita->participantes()->create(['id_users' => $usuario->id]);
+
+        $this->actingAs($usuario);
+
+        $estados = fn ($actividades) => $actividades->pluck('unido', 'id')->all() === [
+            $inscrita->id => true,
+            $otra->id => false,
+        ];
+
+        $this->get('/todasactividades')->assertOk()->assertViewHas('todasactividades', $estados);
+        $this->withSession(['_token' => 'fixture-token'])
+            ->post(route('filtro'), [
+                '_token' => 'fixture-token',
+                'dia' => '14-12-2026',
+                'actividad_nombre' => $inscrita->id_actividad,
+                'provincia_nombre' => 'Provincia de prueba',
+            ])
+            ->assertOk()
+            ->assertViewHas('todasactividades', $estados);
+
+        $this->get(route('usuario.actividades'))->assertOk()
+            ->assertViewHas('actividades', fn ($inscripciones) => $inscripciones->pluck('id_actdemandada')->all() === [$inscrita->id]
+            );
+    }
+
+    public function test_participant_views_and_json_keep_the_activity_and_names(): void
+    {
+        $actividad = $this->actividad('2026-12-14');
+        $usuario = User::factory()->create(['name' => 'Participante de prueba']);
+        $actividad->participantes()->create(['id_users' => $usuario->id]);
+
+        $this->get('/nombreParticipantes/id='.$actividad->id)
+            ->assertOk()
+            ->assertViewIs('participantes')
+            ->assertViewHas('participantes', ['Participante de prueba']);
+
+        $this->getJson('/obtener-participantes/'.$actividad->id)
+            ->assertOk()
+            ->assertExactJson([
+                'actividad' => $actividad->actividad->toArray(),
+                'participantes' => ['Participante de prueba'],
+            ]);
+
+        $this->getJson('/obtener-participantes/99999')->assertNotFound();
+    }
+
+    public function test_the_catalogue_query_count_does_not_grow_with_the_number_of_activities(): void
+    {
+        $actividad = $this->actividad('2026-12-14');
+        $usuario = User::factory()->create();
+        $actividad->participantes()->create(['id_users' => $usuario->id]);
+        $this->actingAs($usuario);
+
+        DB::enableQueryLog();
+        $this->get('/todasactividades')->assertOk();
+        $consultas = count(DB::getQueryLog());
+
+        foreach (range(1, 5) as $numero) {
+            $otra = Demandada::create($actividad->only(['dia', 'hora', 'id_users', 'id_actividad', 'id_lugar']));
+            $otra->participantes()->create(['id_users' => $usuario->id]);
+        }
+
+        DB::flushQueryLog();
+        $this->get('/todasactividades')->assertOk();
+        $this->assertCount($consultas, DB::getQueryLog());
+        DB::disableQueryLog();
+    }
+
+    public function test_only_the_owner_can_delete_an_activity(): void
+    {
+        $actividad = $this->actividad('2026-12-14');
+        $otroUsuario = User::factory()->create();
+        $actividad->participantes()->create(['id_users' => $otroUsuario->id]);
+
+        $ruta = route('eliminar', ['id' => $actividad->id]);
+
+        $this->get($ruta)->assertRedirect(route('login'));
+        $this->actingAs($otroUsuario)->get($ruta)->assertNotFound();
+        $this->assertModelExists($actividad);
+        $this->actingAs($actividad->usuario)->get($ruta)
+            ->assertRedirect('/misactividades')
+            ->assertSessionHas('success', 'Actividad eliminada correctamente');
+        $this->assertModelMissing($actividad);
+        $this->assertDatabaseMissing('participante', ['id_actdemandada' => $actividad->id]);
+    }
+
+    public function test_the_profile_validates_the_current_password_and_keeps_password_changes_optional(): void
+    {
+        $usuario = User::factory()->create();
+        $ruta = route('perfil.modificar');
+
+        $this->actingAs($usuario)->withSession(['_token' => 'fixture-token']);
+        $this->post($ruta, [
+            '_token' => 'fixture-token',
+            'nombre' => 'Nombre modificado',
+            'current_password' => 'incorrecta',
+        ])->assertSessionHasErrors(['current_password' => 'La contraseña actual es incorrecta.']);
+        $this->assertNotSame('Nombre modificado', $usuario->fresh()->name);
+
+        $this->from(route('perfil'))->post($ruta, [
+            '_token' => 'fixture-token',
+            'nombre' => 'Nombre modificado',
+            'current_password' => 'password',
+        ])->assertRedirect(route('perfil'))->assertSessionHasNoErrors();
+
+        $this->assertSame('Nombre modificado', $usuario->fresh()->name);
+        $this->assertTrue(Hash::check('password', $usuario->fresh()->password));
+
+        $this->from(route('perfil'))->post($ruta, [
+            '_token' => 'fixture-token',
+            'nombre' => 'Nombre modificado',
+            'current_password' => 'password',
+            'new_password' => 'contrasena-ficticia',
+            'new_password_confirmation' => 'contrasena-ficticia',
+        ])->assertRedirect(route('perfil'))->assertSessionHasNoErrors();
+
+        $this->assertTrue(Hash::check('contrasena-ficticia', $usuario->fresh()->password));
+    }
 
     private function actividad(string $dia): Demandada
     {

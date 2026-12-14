@@ -56,6 +56,12 @@
 - **Migraciones y recuperación.** En MySQL 8.4.13 aislado se ensayaron la instalación vacía con datos de demostración, la actualización de las 12 tablas históricas con datos ficticios, la reversión de la fase, la reaplicación y la restauración de un respaldo en otra base. Coincidieron los recuentos y las huellas de los valores originales. Se comprobó que la migración se detiene antes de crear índices si existen duplicados históricos y que MySQL rechaza nuevas filas duplicadas y huérfanas en las relaciones probadas.
 - **Aplicación.** Se corrigieron las relaciones de Eloquent implicadas. El filtro reconoce los dos formatos de fecha históricos y repetir una inscripción conserva un único registro y un único correo. PHPUnit pasó con 8 pruebas y 35 aserciones. El procedimiento de migración, respaldo y recuperación está en [database/README.md](database/README.md). La validación usó únicamente bases aisladas.
 
+## Fase 5 · Refactorización de la arquitectura backend
+
+- **Responsabilidades.** Una consulta Eloquent sirve el listado y el filtro, carga las relaciones de la vista en bloque y calcula la inscripción del usuario en la propia consulta. El controlador de participantes comparte los datos de HTML y JSON. La acción de inscripción conserva la escritura idempotente y envía el correo una vez. Los formularios de alta y perfil validan la entrada antes de persistirla.
+- **Contratos.** Se conservaron las URI, los verbos y los nombres de las rutas funcionales, las vistas y la estructura JSON. Se retiraron las declaraciones de /sucio y /api/allactivities, cuyos métodos no existían. Los flujos personales pasan por la sesión existente y la eliminación se limita a las actividades del propietario. El filtro muestra el mismo estado de inscripción que el listado.
+- **Validación.** En MySQL aislado, la consulta del catálogo realizó cinco consultas para una y para ocho actividades, verificó la respuesta HTML y JSON y registró un único correo al repetir la inscripción. Se verificaron la caché y el inventario de rutas. PHPUnit pasó con 13 pruebas y 71 aserciones. Pint pasó en los 11 archivos PHP modificados. Los métodos heredados de escritura conservan sus verbos para mantener los contratos de la interfaz actual.
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
@@ -63,4 +69,4 @@
 
 ## Siguiente paso
 
-La fase 4 queda cerrada en la rama `feature/modernization`. El siguiente paso del roadmap es la fase 5, **Refactorización de la arquitectura backend**.
+La fase 5 queda cerrada en la rama `feature/modernization`. El siguiente paso del roadmap es la fase 6, **Autenticación, autorización y seguridad**.

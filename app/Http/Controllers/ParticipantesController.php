@@ -2,37 +2,53 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use App\Models\Actividad;
+use App\Actions\InscribirUsuario;
 use App\Models\Demandada;
-use App\Models\Participante;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class ParticipantesController extends Controller
 {
-
-    public function obtenerParticipantes($id)
+    public function mostrarActividadesUsuario(Request $request): View
     {
+        $usuario = $request->user();
 
-        $demandada = Demandada::with('actividad')->find($id); // Cargar la relación 'actividad'
-        $participantes = Participante::where('id_actdemandada', $id)->get();
-        $usuarios = [];
+        return view('actividades_usuario', [
+            'usuario' => $usuario,
+            'actividades' => $usuario->participantes()->with(['demandada.actividad', 'demandada.lugar'])->get(),
+        ]);
+    }
 
-        foreach ($participantes as $participante) {
-            $usuario = User::find($participante->id_users);
-            if ($usuario) {
-                $usuarios[] = $usuario->name;
-            }
-        }
+    public function nombreParticipantes(string $id): View
+    {
+        return view('participantes', $this->datosParticipantes($id));
+    }
 
-       // ('actividad', $demandada->actividad) // Acceder al nombre de la actividad a través de la relación
-       // ('participantes', $usuarios);
+    public function obtenerParticipantes(string $id): JsonResponse
+    {
+        return response()->json($this->datosParticipantes($id));
+    }
 
-       // $actividad = Actividad::find($id);
-        //$participantes = $actividad->participantes()->pluck('nombre')->toArray(); // Ajusta esto según la relación en tu modelo
+    public function unirseActividad(Request $request, string $id, InscribirUsuario $inscribirUsuario): RedirectResponse
+    {
+        $inscribirUsuario->ejecutar(Demandada::findOrFail($id), $request->user());
 
-        return response()->json(['actividad' => $demandada->actividad,
-                                'participantes' => $usuarios
-     ]);
+        return redirect('/todasactividades')->with('success', 'Te has unido correctamente');
+    }
+
+    private function datosParticipantes(string $id): array
+    {
+        $actividad = Demandada::with(['actividad', 'participantes.usuarios'])->findOrFail($id);
+
+        return [
+            'actividad' => $actividad->actividad,
+            'participantes' => $actividad->participantes
+                ->pluck('usuarios.name')
+                ->filter(fn (?string $nombre) => $nombre !== null)
+                ->values()
+                ->all(),
+        ];
     }
 }
