@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\FechaActividad;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -18,6 +20,15 @@ class Demandada extends Model
         'id_users',
         'id_lugar',
     ];
+
+    protected $hidden = ['fecha'];
+
+    protected function dia(): Attribute
+    {
+        return Attribute::make(
+            set: fn (?string $value) => ['dia' => $value, 'fecha' => FechaActividad::normalizar($value)],
+        );
+    }
 
     public function actividad()
     {
@@ -40,6 +51,6 @@ class Demandada extends Model
     public function participantes()
     {
         //Relacion uno a muchos
-        return $this->hasMany(Participante::class, 'id_participante', 'id');
+        return $this->hasMany(Participante::class, 'id_actdemandada', 'id');
     }
 }

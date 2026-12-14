@@ -16,6 +16,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use App\Notifications\UnirseActividadNotification;
+use App\Support\FechaActividad;
 
 class DemandadaController extends Controller
 {
@@ -38,62 +39,37 @@ class DemandadaController extends Controller
 
     public function filtro(Request $request)
     {
+        $filtros = $request->validate([
+            'dia' => ['nullable', 'date_format:Y-m-d,d-m-Y'],
+            'actividad_nombre' => ['nullable', 'integer'],
+            'provincia_nombre' => ['nullable', 'string'],
+        ]);
 
-           // FILTRO
-           $actividadesDisponibles = Actividad::pluck('nombre', 'nombre');
+        $query = Demandada::query();
 
-           $actividades = Actividad::all();
+        $fecha = FechaActividad::normalizar($filtros['dia'] ?? null);
 
-           $query = Demandada::query();
-
-           $provincias = Provincia::all();
-
-           // Aplicar filtros si se han proporcionado en la solicitud
-           if ($request->has('dia')) {
-            $formattedDate = date('d-m-Y', strtotime($request->input('dia')));
-            $query->where('dia', $formattedDate);
+        if ($fecha !== null) {
+            $query->where('fecha', $fecha);
         }
 
-        /*
-           if ($request->has('actividad_nombre')) {
-               $query->whereHas('actividad', function ($q) use ($request) {
-                   $q->where('nombre', $request->input('actividad_nombre'));
-               });
-           }
-
-           */
-          if ($request->has('actividad_nombre')) {
-            $query->where('id_actividad', $request->input('actividad_nombre'));
+        if (!empty($filtros['actividad_nombre'])) {
+            $query->where('id_actividad', $filtros['actividad_nombre']);
         }
 
-
-
-
-           if ($request->has('provincia_nombre')) {
-               $query->whereHas('lugar.municipio.provincia', function ($q) use ($request) {
-                   $q->where('nombre', $request->input('provincia_nombre'));
-               });
-           }
-
-           if ($request->has('provincia_nombre')) {
-            $query->whereHas('lugar.municipio.provincia', function ($q) use ($request) {
-                $q->where('nombre', $request->input('provincia_nombre'));
+        if (!empty($filtros['provincia_nombre'])) {
+            $query->whereHas('lugar.municipio.provincia', function ($query) use ($filtros) {
+                $query->where('nombre', $filtros['provincia_nombre']);
             });
         }
 
-
-
-
-
-           $todasactividades = $query->get();
-
-
-
-               //TERMINA EL FILTRO
-               return view('todasactividades')->with('todasactividades', $todasactividades)->with('actividades', $actividades)->with('provincias', $provincias);
-
-
+        return view('todasactividades', [
+            'todasactividades' => $query->get(),
+            'actividades' => Actividad::all(),
+            'provincias' => Provincia::all(),
+        ]);
     }
+
 
     public function todasactividades(Request $request)
     {
@@ -329,6 +305,8 @@ class DemandadaController extends Controller
 
     public function store(Request $request)
     {
+        $request->validate(['dia' => ['nullable', 'date_format:Y-m-d,d-m-Y']]);
+
         $Demandada = new Demandada();
         $Demandada->id_users = Auth::user()->id;
         $Demandada->hora = $request->get('hora');
@@ -354,24 +332,17 @@ class DemandadaController extends Controller
 
     public function unirseActividad($id)
     {
+        $usuario = Auth::user();
+        $demandada = Demandada::findOrFail($id);
+        $participante = $demandada->participantes()->firstOrCreate(['id_users' => $usuario->id]);
 
-    $participante = new Participante();
-    $participante->id_actdemandada = $id;
-    $participante->id_users = Auth::user()->id;
-    $participante->save();
+        if ($participante->wasRecentlyCreated) {
+            Mail::to($usuario->email)->send(new UnirseActividad($usuario, $demandada->actividad->nombre));
+        }
 
-    $demandada = Demandada::find($id); // Obtener la actividad
-    $actividad = $demandada->actividad->nombre;
+        return redirect('/todasactividades')->with('success', 'Te has unido correctamente');
+    }
 
-    // Enviar el correo electrónico
-    Mail::to(Auth::user()->email)->send(new UnirseActividad(Auth::user(), $actividad));
-
-    // Resto de tu lógica de redirección
-
-    $todasactividades = Demandada::all();
-
-    return redirect("/todasactividades")->with('todasactividades', $todasactividades)->with('success', 'Te has unido correctamente');
-}
 
         /*
 

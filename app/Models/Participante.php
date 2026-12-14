@@ -25,6 +25,6 @@ class Participante extends Model
     public function usuarios()
     {
         //Relacion de muchos a uno
-        return $this->belongsTo(User::class, 'id_user');
+        return $this->belongsTo(User::class, 'id_users');
     }
 }

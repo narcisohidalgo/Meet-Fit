@@ -19,7 +19,7 @@ class MunicipioFactory extends Factory
     {
         return [
             'nombre' => fake()->name(),
-            'cp' => fake()->numberBetween(01000, 52999),
+            'cp' => sprintf('%05d', fake()->unique()->numberBetween(1000, 52999)),
             'id_provincia' => fake()->randomElement(Provincia::all())['id']
         ];
     }

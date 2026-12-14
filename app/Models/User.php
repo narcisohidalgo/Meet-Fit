@@ -47,12 +47,12 @@ class User extends Authenticatable
     public function demandadas()
     {
         //Relacion de muchos a uno
-        return $this->hasMany(Demandada::class, 'id_demandada', 'id');
+        return $this->hasMany(Demandada::class, 'id_users', 'id');
     }
 
     public function participantes()
     {
         //Relacion de muchos a uno
-        return $this->hasMany(Participante::class, 'id_participante', 'id');
+        return $this->hasMany(Participante::class, 'id_users', 'id');
     }
 }

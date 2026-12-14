@@ -50,6 +50,12 @@
 - **Validación.** En Docker con Node.js 24.24.0, npm ci, la compilación de producción y las entradas del servidor de desarrollo incluido el cliente HMR funcionaron correctamente. npm audit informó de cero vulnerabilidades. PHPUnit pasó con 5 pruebas y 16 aserciones. Chrome verificó a 390 × 844 y 1440 × 900 la portada, el formulario con selectores encadenados, el modal de participantes y la pantalla de acceso. También se comprobó el menú móvil y el inicio de sesión.
 - **Pendiente técnico.** Bootstrap 5.3 aún emite avisos de obsolescencia de Sass dentro de sus propios módulos. La compilación termina correctamente con la versión bloqueada.
 
+## Fase 4 · Modernización de la base de datos
+
+- **Esquema.** Se añadió una fecha tipada e indexada para el filtro de actividades. Se conservan el texto original de fechas y horas, los identificadores, las tablas históricas y las claves foráneas. Las fechas históricas sin equivalencia válida conservan el texto y tienen fecha derivada nula. Se añadieron restricciones únicas para correos, inscripciones y pares de actividad y lugar.
+- **Migraciones y recuperación.** En MySQL 8.4.13 aislado se ensayaron la instalación vacía con datos de demostración, la actualización de las 12 tablas históricas con datos ficticios, la reversión de la fase, la reaplicación y la restauración de un respaldo en otra base. Coincidieron los recuentos y las huellas de los valores originales. Se comprobó que la migración se detiene antes de crear índices si existen duplicados históricos y que MySQL rechaza nuevas filas duplicadas y huérfanas en las relaciones probadas.
+- **Aplicación.** Se corrigieron las relaciones de Eloquent implicadas. El filtro reconoce los dos formatos de fecha históricos y repetir una inscripción conserva un único registro y un único correo. PHPUnit pasó con 8 pruebas y 35 aserciones. El procedimiento de migración, respaldo y recuperación está en [database/README.md](database/README.md). La validación usó únicamente bases aisladas.
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
@@ -57,4 +63,4 @@
 
 ## Siguiente paso
 
-La fase 3 queda cerrada en la rama `feature/modernization`. El siguiente paso del roadmap es la fase 4, **Modernización de la base de datos**.
+La fase 4 queda cerrada en la rama `feature/modernization`. El siguiente paso del roadmap es la fase 5, **Refactorización de la arquitectura backend**.

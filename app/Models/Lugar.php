@@ -27,12 +27,12 @@ class Lugar extends Model
     public function demandadas()
     {
         //Relacion de muchos a uno
-        return $this->hasMany(Demandada::class, 'id', 'id_lugar');
+        return $this->hasMany(Demandada::class, 'id_lugar', 'id');
     }
 
     public function actividades_lugares()
     {
         //Relacion de muchos a uno
-        return $this->hasMany(ActividadLugar::class, 'id_demandada', 'id');
+        return $this->hasMany(ActividadLugar::class, 'id_lugar', 'id');
     }
 }
