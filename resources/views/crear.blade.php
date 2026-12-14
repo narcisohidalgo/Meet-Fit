@@ -71,8 +71,8 @@
 
 
 <script>
-    $(document).ready(function () {
-        $('#provincia').change(function () {
+    document.addEventListener('DOMContentLoaded', function () {
+        $('#provincia').on('change', function () {
             const provinciaId = $(this).val();
 
             // Realizar una solicitud al servidor para obtener los municipios de la provincia seleccionada
@@ -91,7 +91,7 @@
             });
         });
 
-        $('#municipio').change(function () {
+        $('#municipio').on('change', function () {
             const municipioId = $(this).val();
 
             // Realizar una solicitud al servidor para obtener los lugares del municipio seleccionado

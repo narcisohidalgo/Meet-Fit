@@ -9,12 +9,12 @@ boton unirse
 
 <script>
     // Obtener la alerta
-    $(document).ready(function() {
+    document.addEventListener('DOMContentLoaded', function() {
         var alerta = document.getElementById("alerta");
 
         // Configurar el temporizador para ocultar la alerta después de 2 segundos
         setTimeout(function() {
-            alerta.style.display = "none";
+            if (alerta) alerta.style.display = "none";
         }, 2500);
     }, );
 </script>

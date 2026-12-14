@@ -4,7 +4,7 @@
 
 Meet&Fit organiza actividades deportivas. Prioriza una experiencia fiable, un código mantenible y una instalación reproducible para un proyecto de portfolio.
 
-- **Actual.** PHP (`^8.5`), Laravel 13 y Eloquent. Vistas Blade con Bootstrap 5 y Sass, compiladas con Vite 4. Composer y npm gestionan las dependencias. Las herramientas de desarrollo incluyen PHPUnit 12 y Laravel Pint.
+- **Actual.** PHP (`^8.5`), Laravel 13 y Eloquent. Vistas Blade con Bootstrap 5.3, Sass y jQuery, compiladas con Vite 8. Composer y npm gestionan las dependencias. Las herramientas de desarrollo incluyen PHPUnit 12 y Laravel Pint.
 - **Planificado.** Modernizar el stack y el flujo de desarrollo por fases aprobadas. Las versiones objetivo y las migraciones pertenecen a `ROADMAP.md` cuando exista.
 
 ## Arquitectura y calidad

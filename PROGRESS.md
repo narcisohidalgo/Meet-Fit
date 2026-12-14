@@ -44,6 +44,12 @@
 - **Resultado.** PHP 8.5.13 en Docker, Laravel 13.46.0, Sanctum 4.5.0, Tinker 3.2.0 y PHPUnit 12.5.48. Se mantuvieron Laravel UI y la estructura MVC existente. Se actualizaron la protección CSRF, la configuración de Sanctum y el esquema de PHPUnit.
 - **Validación.** Instalación de Composer desde el archivo de bloqueo en un volumen vacío, requisitos de plataforma correctos y auditoría sin avisos publicados para los paquetes bloqueados. Las 12 migraciones se ejecutaron en MySQL 8.4 de prueba. Vite compiló con el bloqueo npm existente. La suite pasó con 5 pruebas y 16 aserciones, incluido acceso web con CSRF, autenticación de la API con Sanctum y renderizado del correo. Las pruebas que migran usan SQLite en memoria y el entorno de desarrollo mantiene el correo en log.
 
+## Fase 3 · Modernización del frontend
+
+- **Dependencias.** Vite 8.4.2, laravel-vite-plugin 3.2.1, Bootstrap 5.3.9, Sass 1.109.0, Axios 1.22.0, Popper 2.11.8 y jQuery 4.1.0, con versiones resueltas en package-lock.json. Bootstrap y jQuery se sirven con Vite. Se mantuvieron Blade, el orden de los estilos y las variables de tema, con los módulos Sass propios actualizados.
+- **Validación.** En Docker con Node.js 24.24.0, npm ci, la compilación de producción y las entradas del servidor de desarrollo incluido el cliente HMR funcionaron correctamente. npm audit informó de cero vulnerabilidades. PHPUnit pasó con 5 pruebas y 16 aserciones. Chrome verificó a 390 × 844 y 1440 × 900 la portada, el formulario con selectores encadenados, el modal de participantes y la pantalla de acceso. También se comprobó el menú móvil y el inicio de sesión.
+- **Pendiente técnico.** Bootstrap 5.3 aún emite avisos de obsolescencia de Sass dentro de sus propios módulos. La compilación termina correctamente con la versión bloqueada.
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
@@ -51,4 +57,4 @@
 
 ## Siguiente paso
 
-La fase 2 queda cerrada en la rama `feature/modernization`. El siguiente paso del roadmap es la fase 3, **Modernización del frontend**.
+La fase 3 queda cerrada en la rama `feature/modernization`. El siguiente paso del roadmap es la fase 4, **Modernización de la base de datos**.

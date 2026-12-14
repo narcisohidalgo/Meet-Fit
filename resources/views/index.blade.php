@@ -3,12 +3,12 @@
 
 <script>
     // Obtener la alerta
-    $(document).ready(function() {
+    document.addEventListener('DOMContentLoaded', function() {
         var alerta = document.getElementById("alerta");
 
         // Configurar el temporizador para ocultar la alerta después de 2 segundos
         setTimeout(function() {
-            alerta.style.display = "none";
+            if (alerta) alerta.style.display = "none";
         }, 3500);
     }, );
 </script>
@@ -56,7 +56,7 @@
             <div class="nar_cont_sec_1_link col-md-3 text-center">
                 <button id="boton-menu" class="btn btn-secondary btn-md">Mejores instalaciones</button>
                 <script>
-                    $(document).ready(function() {
+                    document.addEventListener('DOMContentLoaded', function() {
                         var bajar = document.getElementById("boton-menu");
                         bajar.addEventListener("click", function() {
                             $('html,body').animate({

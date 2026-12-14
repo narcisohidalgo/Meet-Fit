@@ -1,14 +1,18 @@
-// Fonts
+@use 'sass:meta';
+@use 'variables';
+
 @import url('https://fonts.bunny.net/css?family=Nunito');
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300&display=swap');
 
-// Variables
-@import 'variables';
-@import 'cabecera';
-@import 'index';
-@import 'style.scss';
-@import 'banner.scss';
-@import 'keyframes.scss';
+@include meta.load-css('cabecera');
+@include meta.load-css('index');
+@include meta.load-css('style');
+@include meta.load-css('banner');
+@include meta.load-css('keyframes');
 
-// Bootstrap
-@import 'bootstrap/scss/bootstrap';
+@include meta.load-css('bootstrap/scss/bootstrap', $with: (
+    'body-bg': variables.$body-bg,
+    'font-family-sans-serif': variables.$font-family-sans-serif,
+    'font-size-base': variables.$font-size-base,
+    'line-height-base': variables.$line-height-base,
+));
