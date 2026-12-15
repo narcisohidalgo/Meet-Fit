@@ -3,13 +3,16 @@
 namespace Tests\Feature;
 
 use App\Actions\GestionarInscripciones;
+use App\Enums\AvisoInscripcion;
 use App\Models\Actividad;
 use App\Models\Demandada;
 use App\Models\Lugar;
 use App\Models\Municipio;
 use App\Models\Provincia;
 use App\Models\User;
+use App\Notifications\EstadoInscripcionNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
@@ -78,6 +81,35 @@ class ActivityCapacityConcurrencyTest extends TestCase
             'administrador_id' => $admin->id,
             'oculta' => true,
         ]);
+    }
+
+    public function test_a_rolled_back_promotion_keeps_the_queue_and_never_notifies(): void
+    {
+        $actividad = $this->crearActividad(1);
+        [$confirmada, $siguiente] = User::factory(2)->create()->all();
+        $gestion = app(GestionarInscripciones::class);
+        $gestion->inscribir($actividad, $confirmada);
+        $gestion->inscribir($actividad, $siguiente);
+        Notification::fake();
+
+        DB::beginTransaction();
+        try {
+            $gestion->retirar($actividad, $confirmada, $confirmada->id);
+            $this->assertSame([$siguiente->id], $actividad->confirmados()->pluck('id_users')->all());
+            Notification::assertNothingSent();
+        } finally {
+            DB::rollBack();
+        }
+
+        $this->assertSame([$confirmada->id], $actividad->confirmados()->pluck('id_users')->all());
+        $this->assertSame([$siguiente->id], $actividad->enEspera()->pluck('id_users')->all());
+        Notification::assertNothingSent();
+
+        $gestion->retirar($actividad, $confirmada, $confirmada->id);
+        $this->assertSame([$siguiente->id], $actividad->confirmados()->pluck('id_users')->all());
+        $this->assertSame(0, $actividad->enEspera()->count());
+        Notification::assertCount(1);
+        Notification::assertSentTo($siguiente, EstadoInscripcionNotification::class, fn ($aviso) => $aviso->aviso === AvisoInscripcion::Promovida);
     }
 
     private function ejecutarEnParalelo(Demandada $actividad, array ...$operaciones): void

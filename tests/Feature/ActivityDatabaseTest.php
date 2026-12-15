@@ -18,6 +18,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -495,6 +496,25 @@ class ActivityDatabaseTest extends TestCase
         $this->delete($retirar, $token)->assertRedirect($gestionar);
         $this->assertSame([$pendiente->id], $actividad->confirmados()->pluck('id_users')->all());
         $this->assertSame(0, $actividad->enEspera()->count());
+    }
+
+    public function test_a_notification_failure_preserves_the_booking_and_logs_only_safe_context(): void
+    {
+        $actividad = $this->actividad('2026-12-14');
+        $usuario = User::factory()->create();
+
+        Notification::shouldReceive('send')->once()->andThrow(new RuntimeException('Fallo SMTP ficticio'));
+        Log::shouldReceive('warning')->once()->with('No se pudo enviar un aviso de inscripción.', [
+            'aviso' => AvisoInscripcion::Confirmada->name,
+            'actividad_id' => $actividad->id,
+            'error' => RuntimeException::class,
+        ]);
+
+        $token = ['_token' => 'fixture-token'];
+        $this->actingAs($usuario)->withSession($token)
+            ->post(route('unirse', $actividad), $token)->assertRedirect('/todasactividades');
+
+        $this->assertSame([$usuario->id], $actividad->confirmados()->pluck('id_users')->all());
     }
 
     public function test_rolling_back_an_enrollment_discards_the_pending_notification(): void

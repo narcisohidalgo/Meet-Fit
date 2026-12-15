@@ -6,9 +6,11 @@
     },
     "scripts": {
         "dev": "vite",
-        "build": "vite build"
+        "build": "vite build",
+        "test:e2e": "playwright test"
     },
     "devDependencies": {
+        "@playwright/test": "1.66.0",
         "@popperjs/core": "^2.11.8",
         "axios": "^1.22.0",
         "bootstrap": "^5.3.9",

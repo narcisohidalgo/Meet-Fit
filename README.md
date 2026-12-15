@@ -22,3 +22,7 @@ docker compose --env-file .env.docker.local run --rm -e MEETFIT_TEST_MAILPIT=1 a
 ## API
 
 Swagger UI está disponible en http://127.0.0.1:8000/api/documentacion con el entorno Docker en marcha. Consulta el [contrato OpenAPI y el uso de tokens](docs/api.md).
+
+## Pruebas
+
+La [guía de pruebas en Docker](docs/pruebas.md) reúne la suite de PHPUnit, la cobertura con PCOV y los recorridos Chromium de Playwright en un entorno aislado.

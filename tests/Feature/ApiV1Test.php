@@ -213,6 +213,28 @@ class ApiV1Test extends TestCase
             ->assertHeader('Retry-After');
     }
 
+    public function test_private_responses_are_not_shared_across_origins_or_authenticated_from_the_url(): void
+    {
+        $cuenta = User::factory()->create();
+        $token = $cuenta->createToken('fixture', ['perfil:leer'])->plainTextToken;
+
+        $this->getJson('/api/v1/perfil?'.http_build_query(['token' => $token]))
+            ->assertUnauthorized()
+            ->assertHeader('WWW-Authenticate', 'Bearer');
+
+        $this->call('OPTIONS', '/api/v1/perfil', [], [], [], [
+            'HTTP_ORIGIN' => 'https://otro.example.test',
+            'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'GET',
+            'HTTP_ACCESS_CONTROL_REQUEST_HEADERS' => 'Authorization',
+        ])->assertHeaderMissing('Access-Control-Allow-Origin')
+            ->assertHeaderMissing('Access-Control-Allow-Credentials');
+
+        $this->withToken($token)->getJson('/api/v1/perfil', ['Origin' => 'https://otro.example.test'])
+            ->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, private')
+            ->assertHeaderMissing('Access-Control-Allow-Origin');
+    }
+
     private function autorizar(User $usuario, string ...$permisos): void
     {
         $this->replaceToken($usuario->createToken('fixture', $permisos)->plainTextToken);

@@ -123,6 +123,12 @@
 - **Seguridad.** Las operaciones privadas requieren Bearer de Sanctum y permisos por operación. Se limita la respuesta a campos explícitos. Las actividades ocultas quedan fuera del catálogo. La API devuelve errores JSON y mantiene el límite de solicitudes. Swagger UI se sirve localmente con la validación remota desactivada y autorización que se borra al recargar.
 - **Evidencias.** Pasaron 58 pruebas y 723 aserciones, Pint, la caché de rutas y la compilación Vite. Opis verifica las respuestas reales contra el contrato y Redocly validó OpenAPI sin avisos con las reglas mínimas. Chrome ejecutó una petición autenticada desde Swagger UI con una cuenta ficticia y comprobó que la autorización no persiste. Composer y npm no notificaron vulnerabilidades.
 
+## Fase 16 · Pruebas automatizadas
+
+- **Cobertura.** La suite anterior cubría el 93,36 % de las líneas PHP de app/. Las nuevas pruebas validan límites de fechas y coordenadas, la reserva ante un fallo SMTP, la reversión de promociones en MySQL y el aislamiento de las respuestas privadas de la API. Las pruebas funcionales mantienen la verificación CSRF activa bajo PHPUnit.
+- **Navegador.** Playwright automatiza la publicación y el paso de espera a plaza confirmada con tres cuentas, la recuperación mediante Mailpit y el consentimiento separado para mapa y ubicación en móvil. La ubicación se simula y las teselas se interceptan durante esa prueba.
+- **Evidencias.** Pasaron 79 pruebas PHPUnit con 766 aserciones y tres recorridos Chromium. PCOV midió un 94,68 % de cobertura de líneas en app/. Pint, la compilación Vite y la auditoría npm pasaron. La ejecución se repitió con una base MySQL recién creada, buzón temporal y puertos privados. Los comandos se recogen en la [guía de pruebas](docs/pruebas.md).
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
@@ -130,4 +136,4 @@
 
 ## Siguiente paso
 
-La fase 15 queda cerrada en la rama `feature/modernization`. La fase 16, Pruebas automatizadas, sigue pendiente.
+La fase 16 queda cerrada en la rama `feature/modernization`. La fase 17, Docker y contenerización, sigue pendiente.
