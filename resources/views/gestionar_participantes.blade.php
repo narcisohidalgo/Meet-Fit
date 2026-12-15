@@ -1,7 +1,7 @@
-@include('includes.header')
+@include('includes.header', ['tituloPagina' => 'Gestionar participantes'])
 
-<main class="container py-5 mt-5">
-    <h1>Participantes de {{ $actividad->actividad->nombre }}</h1>
+<main id="contenido" tabindex="-1" class="container page-shell">
+    <h1 class="page-title">Participantes de {{ $actividad->actividad->nombre }}</h1>
     <p>{{ $actividad->confirmados->count() }} {{ $actividad->aforo === null ? 'plazas confirmadas, sin límite' : 'de '.$actividad->aforo.' plazas confirmadas' }}</p>
     @if ($actividad->oculta)
         <p class="alert alert-warning">Esta actividad está oculta del catálogo. Las nuevas inscripciones y promociones están pausadas.</p>
@@ -16,8 +16,8 @@
                 <h2 class="h4" id="inscripciones-{{ $loop->index }}">{{ $titulo }}</h2>
                 <ol class="list-group list-group-numbered">
                     @forelse ($inscripciones as $inscripcion)
-                        <li class="list-group-item d-flex align-items-center gap-2">
-                            <span class="me-auto">{{ $inscripcion->usuarios->name }}</span>
+                        <li class="list-group-item d-flex flex-wrap align-items-center gap-2">
+                            <span class="me-auto text-break">{{ $inscripcion->usuarios->name }}</span>
                             <form method="POST" action="{{ route('actividades.participantes.retirar', ['id' => $actividad->id, 'usuarioId' => $inscripcion->id_users]) }}">
                                 @csrf
                                 @method('DELETE')

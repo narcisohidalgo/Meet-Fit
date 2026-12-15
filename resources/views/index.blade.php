@@ -1,107 +1,49 @@
-@include('includes.header')
+@include('includes.header', ['tituloPagina' => 'Encuentra tu próximo partido'])
 
-
-<script>
-    // Obtener la alerta
-    document.addEventListener('DOMContentLoaded', function() {
-        var alerta = document.getElementById("alerta");
-
-        // Configurar el temporizador para ocultar la alerta después de 2 segundos
-        setTimeout(function() {
-            if (alerta) alerta.style.display = "none";
-        }, 3500);
-    }, );
-</script>
-
-@if (session()->has('success'))
-    <br><br><br><br>
-    <div class="alert alert-success" id="alerta">
-        <h4>{{ session('success') }}</h4>
-    </div>
-@endif
-
-
-<section>
-    <div class="banner">
-        <div class="sombra">
-            <h1>Meet & Fit</h1>
-            <p>Forma tu equipo</p>
-
-            <hr />
-            @if (Auth::check())
-            <div class="cont_banner_link">
-                <a class="banner_link" href="todasactividades">Ver Actividades Disponibles</a>
-            </div>
-            @else
-            <div class="cont_banner_link">
-                <a class="banner_link" href="todasactividades">Ver Actividades Disponibles</a>
-            </div>
-            @endif
+<main id="contenido" tabindex="-1">
+    @if (session()->has('success'))
+        <div class="container pt-3">
+            <p class="alert alert-success" role="status">{{ session('success') }}</p>
         </div>
-    </div>
-</section>
-
-
-<section>
-    <div class="container">
-        <div class="row nar_cont_sec_1">
-            <div class="col-md-9">
-                <h2><b>Actividades Deportivas</b></h2>
-                <p><i>Busca personas para formar tu equipo</i></p>
-                <hr />
-                <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Repudiandae veritatis in, alias
-                    inventore repellendus dolore, accusamus ratione id, nesciunt quia nihil eveniet at unde qui
-                    vero? Rerum odit facilis accusantium.</p>
-            </div>
-            <div class="nar_cont_sec_1_link col-md-3 text-center">
-                <button id="boton-menu" class="btn btn-secondary btn-md">Mejores instalaciones</button>
-                <script>
-                    document.addEventListener('DOMContentLoaded', function() {
-                        var bajar = document.getElementById("boton-menu");
-                        bajar.addEventListener("click", function() {
-                            $('html,body').animate({
-                                scrollTop: $("#centro").offset().top
-                            }, 'fast');
-                        });
-                    }, );
-                </script>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section>
-    <div class="container">
-        <div class="row">
-            <div class="col-md-6">
-                <h2>Conoce gente</h2>
-                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit. Fugiat error rem alias maiores? Ullam
-                    deserunt tempora id provident consequatur. Nulla consequatur magnam quasi rem ad eos ducimus
-                    facilis minima asperiores?</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section id="centro">
-    <div class="nar_cont_banner_sec_3">
-        <div class="container-sombra">
-            <div class="row">
-                <div class="col-md-4">
-                    <h2>Centros Deportivos</h2>
-                    <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Omnis quos, deserunt excepturi
-                        pariatur, voluptatem, necessitatibus culpa laboriosam impedit quisquam velit tempore a
-                        voluptates repellendus autem nobis iusto consequatur illo? Ipsa?</p>
-                    <a class="btn btn-secondary btn-md" href="#">Deportes</a>
-                </div>
-                <div class="nar_cont_img col-md-8 text-center">
-                    <img src="../img/futbol.png" class="img-fluid" alt="primer plato">
+    @endif
+    <section class="home-hero" aria-labelledby="portada-titulo">
+        <img class="hero-photo" src="{{ asset('img/meetfit-cancha.jpg') }}" width="1536" height="1024" alt="" fetchpriority="high">
+        <div class="container hero-inner">
+            <div class="hero-copy">
+                <h1 id="portada-titulo">El deporte se juega <em>en equipo.</em></h1>
+                <p>Encuentra gente con quien entrenar, reserva tu plaza u organiza el próximo encuentro.</p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a class="btn btn-primary" href="{{ route('actividades.catalogo') }}">Explorar actividades <span class="glyph-arrow ms-2" aria-hidden="true"></span></a>
+                    @auth
+                        <a class="btn btn-outline-primary" href="{{ route('actividades.crear') }}">Organizar actividad</a>
+                    @else
+                        <a class="btn btn-outline-primary" href="{{ route('register') }}">Crear cuenta</a>
+                    @endauth
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 
-</section>
-<br><br><br><br>
+    <section class="container home-routes" aria-labelledby="recorridos-titulo">
+        <h2 id="recorridos-titulo">Tu próximo encuentro</h2>
+        <div class="home-route-grid">
+            <a class="home-route" href="{{ route('actividades.catalogo') }}">
+                <span class="route-symbol" aria-hidden="true"><span class="glyph-arrow"></span></span>
+                <strong>Encuentra un plan</strong>
+                <span>Filtra por deporte, fecha y lugar.</span>
+            </a>
+            <a class="home-route" href="{{ route(auth()->check() ? 'usuario.actividades' : 'login') }}">
+                <span class="route-symbol" aria-hidden="true">✓</span>
+                <strong>Consulta tus plazas</strong>
+                <span>Revisa tus inscripciones y listas de espera.</span>
+            </a>
+            <a class="home-route" href="{{ route(auth()->check() ? 'actividades.crear' : 'register') }}">
+                <span class="route-symbol" aria-hidden="true">+</span>
+                <strong>Reúne al equipo</strong>
+                <span>Elige fecha, lugar y aforo para tu actividad.</span>
+            </a>
+        </div>
+    </section>
+</main>
 
 @include('includes.footer')

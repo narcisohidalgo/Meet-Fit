@@ -2,7 +2,7 @@
 
 @section('contenido')
     <h2 class="h4">Cuentas</h2>
-    <div class="table-responsive">
+    <div class="table-panel mb-3"><div class="table-responsive" role="region" aria-label="Tabla de usuarios" tabindex="0">
         <table class="table align-middle">
             <thead>
                 <tr>
@@ -25,6 +25,6 @@
                 @endforelse
             </tbody>
         </table>
-    </div>
+    </div></div>
     @include('admin.paginacion', ['pagina' => $usuarios])
 @endsection

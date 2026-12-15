@@ -9,7 +9,7 @@
         <p>La actividad volverá al catálogo y se reanudará la lista de espera según el aforo disponible.</p>
     @endif
 
-    <form method="POST" action="{{ route('admin.actividades.moderar', $actividad) }}" class="col-md-6">
+    <form method="POST" action="{{ route('admin.actividades.moderar', $actividad) }}" class="panel col-lg-7">
         @csrf
         @method('PATCH')
         <input type="hidden" name="accion" value="{{ $accion }}">

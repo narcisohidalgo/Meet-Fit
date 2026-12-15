@@ -2,7 +2,7 @@
 
 @section('contenido')
     <h2 class="h4">Historial de moderación</h2>
-    <div class="table-responsive">
+    <div class="table-panel mb-3"><div class="table-responsive" role="region" aria-label="Tabla de historial" tabindex="0">
         <table class="table align-middle">
             <thead>
                 <tr>
@@ -27,6 +27,6 @@
                 @endforelse
             </tbody>
         </table>
-    </div>
+    </div></div>
     @include('admin.paginacion', ['pagina' => $historial])
 @endsection

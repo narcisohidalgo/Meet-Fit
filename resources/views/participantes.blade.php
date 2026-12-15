@@ -1,37 +1,22 @@
-@include('includes.header')
+@include('includes.header', ['tituloPagina' => 'Participantes'])
 
-<script>
-    // Obtener la alerta
-    document.addEventListener('DOMContentLoaded', function() {
-        var alerta = document.getElementById("alerta");
-
-        // Configurar el temporizador para ocultar la alerta después de 2 segundos
-        setTimeout(function() {
-            if (alerta) alerta.style.display = "none";
-        }, 2500);
-    }, );
-</script>
-<div class="misre mt-5">
-    <br><br>
-    <h1><strong>Participantes de la Actividad "{{ $actividad->nombre }}"</strong></h1>
-    <hr />
-</div>
-@if (session()->has('success'))
-    <div id="alerta" class="alert alert-success">
-        {{ session('success') }}
+<main id="contenido" tabindex="-1" class="container page-shell">
+    <div class="page-heading">
+        <h1 class="page-title">Participantes</h1>
+        <p>{{ $actividad->nombre }}</p>
     </div>
-@endif
+    @if (session()->has('success'))
+        <p class="alert alert-success" role="status">{{ session('success') }}</p>
+    @endif
 
-
-<table class="table">
-    <thead>
-        <tr>
-            <th>Participantes</th>
-    </thead>
-    @foreach ($participantes as $participante)
-        <td>{{ $participante }}</td>
-    @endforeach
-    </tr>
-</table>
+    <ul class="list-group mb-4">
+        @forelse ($participantes as $participante)
+            <li class="list-group-item">{{ $participante }}</li>
+        @empty
+            <li class="list-group-item">Todavía no hay participantes.</li>
+        @endforelse
+    </ul>
+    <a class="btn btn-outline-primary" href="{{ route('actividades.catalogo') }}">Volver a actividades</a>
+</main>
 
 @include('includes.footer')

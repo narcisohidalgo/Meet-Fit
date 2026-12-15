@@ -1,4 +1,4 @@
-<section class="container mb-4" aria-labelledby="mapa-actividades-titulo">
+<section class="panel map-panel" aria-labelledby="mapa-actividades-titulo">
     <h2 class="h4" id="mapa-actividades-titulo">Mapa de actividades</h2>
 
     @if ($lugaresMapa->isEmpty())

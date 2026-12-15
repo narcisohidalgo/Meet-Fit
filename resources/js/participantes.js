@@ -7,12 +7,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const contenido = document.getElementById('modalParticipantesContent');
     const instancia = Modal.getOrCreateInstance(modal);
     let consulta;
+    let activador;
 
     document.querySelectorAll('[data-participantes-url]').forEach((boton) => {
         boton.addEventListener('click', async () => {
             consulta?.abort();
             const actual = new AbortController();
             consulta = actual;
+            activador = boton;
             contenido.textContent = 'Cargando participantes…';
             instancia.show();
 
@@ -47,5 +49,6 @@ document.addEventListener('DOMContentLoaded', () => {
     modal.addEventListener('hidden.bs.modal', () => {
         consulta?.abort();
         contenido.replaceChildren();
+        activador?.focus();
     });
 });

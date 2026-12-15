@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const actual = new AbortController();
         consulta = actual;
+        estado.textContent = 'Cargando ubicaciones…';
 
         try {
             const respuesta = await fetch(url + '/' + encodeURIComponent(valor), {
@@ -24,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!respuesta.ok) throw new Error('Catálogo no disponible');
             const opciones = await respuesta.json();
             if (actual.signal.aborted) return;
+            estado.textContent = opciones.length ? '' : 'No hay ubicaciones para esta selección.';
 
             for (const opcion of opciones) {
                 campo.append(new Option(opcion.nombre, opcion.id));

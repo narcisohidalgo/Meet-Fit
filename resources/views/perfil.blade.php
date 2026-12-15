@@ -1,7 +1,7 @@
-@include('includes.header')
+@include('includes.header', ['tituloPagina' => 'Mi perfil'])
 
-<main class="container py-5 mt-5">
-    <h1 class="mb-4">Mi perfil</h1>
+<main id="contenido" tabindex="-1" class="container page-shell">
+    <h1 class="page-title mb-4">Mi perfil</h1>
 
     @if (session()->has('success'))
         <p class="alert alert-success" role="status">{{ session('success') }}</p>

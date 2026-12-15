@@ -111,6 +111,12 @@
 - **Moderación.** Ocultar retira del catálogo y del mapa y pausa altas y promociones. Se mantienen las inscripciones y se permiten bajas. Restaurar reanuda la cola según el aforo. El cambio y su auditoría son atómicos. Las operaciones repetidas con el mismo estado no duplican el historial. El aprovisionamiento queda descrito en [Seguridad](docs/seguridad.md#panel-de-administración).
 - **Evidencias.** Pasaron 52 pruebas y 506 aserciones, Pint, Vite y la caché de rutas. En MySQL aislado la migración conservó cuentas, actividades e inscripciones previas sin conceder permisos por el rol antiguo. También pasó la carrera entre moderación e inscripción. Chrome verificó el flujo de moderación en móvil y escritorio con una cuenta ficticia. No se concedieron permisos fuera de la prueba.
 
+## Fase 14 · Diseño y experiencia de usuario
+
+- **Interfaz.** La portada deportiva incorpora una fotografía original generada para Meet&Fit. La navegación, la tipografía, los controles y los estados visuales se comparten entre el catálogo, las actividades propias, las inscripciones, el perfil, la autenticación y el panel administrativo. El catálogo y las listas personales usan tarjetas adaptables.
+- **Accesibilidad.** Documento en español, enlace de salto al contenido, foco visible, formularios etiquetados, mensajes de carga y error y devolución del foco al cerrar el diálogo de participantes. Las tablas de administración conservan su estructura y el desplazamiento se limita a su contenedor en móvil. El mapa mantiene el consentimiento y la ubicación local.
+- **Evidencias.** Pasaron 52 pruebas y 506 aserciones y se compiló Vite. Chrome verificó el reflujo a 320 píxeles y la vista de escritorio a 1.440 píxeles, navegación por teclado, estados sin resultados, carga de ubicaciones y activación del mapa con teselas simuladas. Axe-core no detectó incidencias automáticas en las 16 vistas y estados comprobados. La portada definitiva, con una fotografía luminosa de deporte en grupo, pasó la inspección visual y axe-core a 320, 390, 1024 y 1440 píxeles. También se verificó el enlace al catálogo. Bootstrap todavía emite avisos de deprecación de Sass.
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
@@ -118,4 +124,4 @@
 
 ## Siguiente paso
 
-La fase 13 queda cerrada en la rama `feature/modernization`. La fase 14, Diseño y experiencia de usuario, sigue pendiente.
+La fase 14 queda cerrada en la rama `feature/modernization`. La fase 15, API REST y documentación OpenAPI, sigue pendiente.

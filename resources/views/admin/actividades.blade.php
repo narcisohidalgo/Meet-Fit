@@ -21,7 +21,7 @@
         </div>
     </form>
 
-    <div class="table-responsive">
+    <div class="table-panel mb-3"><div class="table-responsive" role="region" aria-label="Tabla de actividades" tabindex="0">
         <table class="table align-middle">
             <thead>
                 <tr>
@@ -50,6 +50,6 @@
                 @endforelse
             </tbody>
         </table>
-    </div>
+    </div></div>
     @include('admin.paginacion', ['pagina' => $actividades])
 @endsection

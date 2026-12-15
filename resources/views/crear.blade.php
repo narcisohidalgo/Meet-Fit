@@ -1,7 +1,7 @@
-@include('includes.header')
+@include('includes.header', ['tituloPagina' => $actividadProgramada ? 'Editar actividad' : 'Crear actividad'])
 
-<main class="container py-5 mt-5">
-    <h1 class="mb-4">{{ $actividadProgramada ? 'Editar actividad' : 'Crear actividad' }}</h1>
+<main id="contenido" tabindex="-1" class="container page-shell">
+    <h1 class="page-title mb-4">{{ $actividadProgramada ? 'Editar actividad' : 'Crear actividad' }}</h1>
 
     @if ($errors->any())
         <div class="alert alert-danger" role="alert">
@@ -81,9 +81,9 @@
                 @endif
             </div>
         </div>
-        <p id="estado-ubicacion" class="text-danger" role="status"></p>
+        <p id="estado-ubicacion" class="form-text" role="status"></p>
 
-        <div class="d-flex gap-2 mt-3">
+        <div class="d-flex flex-wrap gap-2 mt-3">
             <button type="submit" class="btn btn-primary">{{ $actividadProgramada ? 'Guardar cambios' : 'Crear actividad' }}</button>
             <a class="btn btn-outline-secondary" href="{{ route('actividades.propias') }}">Cancelar</a>
         </div>

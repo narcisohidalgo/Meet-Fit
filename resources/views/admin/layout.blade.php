@@ -1,7 +1,7 @@
-@include('includes.header')
+@include('includes.header', ['tituloPagina' => 'Administración'])
 
-<main class="container py-5 mt-5">
-    <h1 class="mb-3">Administración</h1>
+<main id="contenido" tabindex="-1" class="container page-shell">
+    <h1 class="page-title mb-3">Administración</h1>
     <nav class="nav nav-pills flex-wrap gap-2 mb-4" aria-label="Secciones de administración">
         @foreach (['actividades' => 'Actividades', 'usuarios' => 'Cuentas', 'historial' => 'Historial de moderación'] as $seccion => $titulo)
             <a @class(['nav-link', 'active' => request()->routeIs('admin.'.$seccion)])
