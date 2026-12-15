@@ -140,7 +140,7 @@
 - **Automatización.** Un workflow reutiliza Compose para instalar desde los archivos de bloqueo, compilar Vite y ejecutar PHPUnit y Chromium. Comprueba el manifiesto PHP, el estilo con Pint, OpenAPI con Redocly, avisos de Composer y npm y posibles secretos con Gitleaks. La acción de checkout y las imágenes de análisis están fijadas por SHA o digest.
 - **Alcance.** Los cambios solo documentales en pull requests mantienen actionlint y el control de secretos. Las ejecuciones nuevas cancelan las anteriores de la misma referencia. CI requiere lectura del repositorio y usa MySQL temporal y Mailpit. No requiere secretos de GitHub ni programa ejecuciones o despliegues.
 - **Evidencias locales.** En un checkout aislado pasaron la instalación, Vite, 79 pruebas PHPUnit con 766 aserciones, tres recorridos Chromium, actionlint, Pint en el alcance configurado, OpenAPI y las auditorías de dependencias. Se verificaron los alcances de push y pull request y el escaneo de los 20 commits desde el saneamiento. La excepción local de Gitleaks se limita a la clave ficticia del Compose de pruebas. Vite conserva los avisos previos de Sass. Los 28 archivos con diferencias de estilo previas quedan fuera de la comprobación incremental hasta que se modifiquen.
-- **Pendiente.** Confirmar la primera ejecución en GitHub Actions tras publicar el workflow.
+- **Evidencias en GitHub Actions.** La [primera ejecución de integración continua](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/49623770912) finalizó correctamente para el commit b18da1b123bbd55c5841012eb7390320022ad43c en feature/modernization. Pasaron la instalación, Vite, actionlint, el control de secretos, Pint, la validación de OpenAPI, 79 pruebas PHPUnit con 766 aserciones y tres recorridos Chromium. Las auditorías de Composer y npm no detectaron vulnerabilidades.
 
 ## Decisiones adoptadas y pendientes
 
@@ -149,4 +149,4 @@
 
 ## Siguiente paso
 
-La fase 18 está implementada y validada localmente en `feature/modernization`, a la espera de consolidación y de la primera ejecución en GitHub Actions. La fase 19, Auditoría final del proyecto, sigue pendiente.
+La fase 18 queda cerrada en `feature/modernization` tras la primera ejecución satisfactoria en GitHub Actions. La fase 19, Auditoría final del proyecto, sigue pendiente.
