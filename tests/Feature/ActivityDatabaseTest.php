@@ -2,19 +2,26 @@
 
 namespace Tests\Feature;
 
+use App\Actions\GestionarInscripciones;
+use App\Enums\AvisoInscripcion;
 use App\Enums\EstadoInscripcion;
-use App\Mail\UnirseActividad;
 use App\Models\Actividad;
 use App\Models\Demandada;
 use App\Models\Lugar;
 use App\Models\Municipio;
 use App\Models\Provincia;
 use App\Models\User;
+use App\Notifications\EstadoInscripcionNotification;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
+use RuntimeException;
 use Tests\TestCase;
 
 class ActivityDatabaseTest extends TestCase
@@ -60,7 +67,7 @@ class ActivityDatabaseTest extends TestCase
 
     public function test_joining_the_same_activity_twice_keeps_one_relationship_and_one_email(): void
     {
-        Mail::fake();
+        Notification::fake();
         $actividad = $this->actividad('2026-12-14');
         $usuario = User::factory()->create();
 
@@ -71,8 +78,8 @@ class ActivityDatabaseTest extends TestCase
 
         $this->assertSame(1, $actividad->participantes()->count());
         $this->assertTrue($usuario->participantes()->sole()->usuarios->is($usuario));
-        Mail::assertSentCount(1);
-        Mail::assertSent(UnirseActividad::class);
+        Notification::assertCount(1);
+        Notification::assertSentTo($usuario, EstadoInscripcionNotification::class, fn ($aviso, $canales) => $aviso->aviso === AvisoInscripcion::Confirmada && $canales === ['mail']);
     }
 
     public function test_new_activities_reject_an_invalid_date_and_index_a_valid_date(): void
@@ -433,7 +440,7 @@ class ActivityDatabaseTest extends TestCase
 
     public function test_a_full_activity_queues_and_promotes_registrations_in_order(): void
     {
-        Mail::fake();
+        Notification::fake();
         $actividad = $this->actividad('2026-12-14');
         $actividad->update(['aforo' => 1]);
         [$primero, $segundo, $tercero] = User::factory(3)->create()->all();
@@ -450,23 +457,26 @@ class ActivityDatabaseTest extends TestCase
 
         $this->assertSame([$primero->id], $actividad->confirmados()->pluck('id_users')->all());
         $this->assertSame([$segundo->id, $tercero->id], $actividad->enEspera()->orderBy('id')->pluck('id_users')->all());
-        Mail::assertSentCount(1);
+        Notification::assertCount(3);
+        Notification::assertSentToTimes($segundo, EstadoInscripcionNotification::class, 1);
+        Notification::assertSentTo($segundo, EstadoInscripcionNotification::class, fn ($aviso) => $aviso->aviso === AvisoInscripcion::EnEspera);
 
         $this->actingAs($primero)->delete($cancelar, $token)->assertRedirect(route('usuario.actividades'));
         $this->delete($cancelar, $token)->assertRedirect(route('usuario.actividades'));
         $this->assertSame([$segundo->id], $actividad->confirmados()->pluck('id_users')->all());
         $this->assertSame([$tercero->id], $actividad->enEspera()->pluck('id_users')->all());
-        Mail::assertSentCount(2);
+        Notification::assertCount(4);
+        Notification::assertSentTo($segundo, EstadoInscripcionNotification::class, fn ($aviso) => $aviso->aviso === AvisoInscripcion::Promovida);
 
         $this->actingAs($tercero)->delete($cancelar, $token)->assertRedirect(route('usuario.actividades'));
         $this->assertSame([$segundo->id], $actividad->confirmados()->pluck('id_users')->all());
         $this->assertSame(0, $actividad->enEspera()->count());
-        Mail::assertSentCount(2);
+        Notification::assertCount(4);
     }
 
     public function test_only_the_organizer_manages_participants_and_a_removal_promotes_the_first_waiter(): void
     {
-        Mail::fake();
+        Notification::fake();
         $actividad = $this->actividad('2026-12-14');
         $actividad->update(['aforo' => 1]);
         [$confirmado, $pendiente] = User::factory(2)->create()->all();
@@ -487,9 +497,30 @@ class ActivityDatabaseTest extends TestCase
         $this->assertSame(0, $actividad->enEspera()->count());
     }
 
+    public function test_rolling_back_an_enrollment_discards_the_pending_notification(): void
+    {
+        Notification::fake();
+        $actividad = $this->actividad('2026-12-14');
+        $usuario = User::factory()->create();
+
+        try {
+            DB::transaction(function () use ($actividad, $usuario): void {
+                app(GestionarInscripciones::class)->inscribir($actividad, $usuario);
+                Notification::assertNothingSent();
+
+                throw new RuntimeException('Reversión de prueba');
+            });
+        } catch (RuntimeException $error) {
+            $this->assertSame('Reversión de prueba', $error->getMessage());
+        }
+
+        $this->assertSame(0, $actividad->participantes()->count());
+        Notification::assertNothingSent();
+    }
+
     public function test_capacity_changes_promote_waiters_and_cannot_displace_confirmed_participants(): void
     {
-        Mail::fake();
+        Notification::fake();
         $actividad = $this->actividad('2026-12-14');
         $actividad->update(['aforo' => 1]);
         [$confirmado, $pendiente] = User::factory(2)->create()->all();
@@ -657,6 +688,66 @@ class ActivityDatabaseTest extends TestCase
             ->assertSessionHasErrors(['q', 'dia', 'hasta', 'actividad_nombre', 'provincia_nombre', 'con_plazas', 'page']);
 
         $this->get($catalogo)->assertOk()->assertSee('La fecha final debe ser igual o posterior a la inicial.');
+    }
+
+    public function test_mailpit_captures_transactional_mail_over_smtp(): void
+    {
+        if (getenv('MEETFIT_TEST_MAILPIT') !== '1') {
+            $this->markTestSkipped('Requiere Mailpit en Docker y MEETFIT_TEST_MAILPIT=1.');
+        }
+
+        $this->assertSame('mailpit', config('mail.mailers.mailpit.host'));
+        $this->assertSame(1025, config('mail.mailers.mailpit.port'));
+        config(['mail.default' => 'mailpit']);
+
+        $sufijo = Str::uuid().'@meetfit.test';
+        $primero = User::factory()->create(['email' => 'primero-'.$sufijo]);
+        $segundo = User::factory()->create(['email' => 'segundo-'.$sufijo]);
+        $actividad = $this->actividad('2026-12-14');
+        $actividad->update(['aforo' => 1]);
+        $inscripciones = app(GestionarInscripciones::class);
+        $inscripciones->inscribir($actividad, $primero);
+        $inscripciones->inscribir($actividad, $primero);
+        $inscripciones->inscribir($actividad, $segundo);
+        $inscripciones->retirar($actividad, $actividad->usuario, $primero->id);
+
+        $tokenCsrf = ['_token' => 'fixture-token'];
+        $this->withSession($tokenCsrf);
+        $this->post('/password/email', $tokenCsrf + ['email' => $segundo->email])->assertSessionHas('status');
+        $desconocido = 'desconocido-'.$sufijo;
+        $this->post('/password/email', $tokenCsrf + ['email' => $desconocido])->assertSessionHas('status');
+
+        $primeroMensajes = $this->mensajesMailpit($primero->email);
+        $this->assertCount(2, $primeroMensajes);
+        $segundoMensajes = $this->mensajesMailpit($segundo->email);
+        $this->assertCount(3, $segundoMensajes);
+        $segundoMensajes = $segundoMensajes->keyBy('Subject');
+        $this->assertEqualsCanonicalizing(['Plaza confirmada · Meet&Fit', 'Inscripción retirada · Meet&Fit'], $primeroMensajes->pluck('Subject')->all());
+        $this->assertEqualsCanonicalizing(['En lista de espera · Meet&Fit', 'Tienes una plaza · Meet&Fit', 'Restablece tu contraseña · Meet&Fit'], $segundoMensajes->keys()->all());
+        $this->assertTrue($this->mensajesMailpit($desconocido)->isEmpty());
+
+        $promocion = $this->mensajeMailpit($segundoMensajes['Tienes una plaza · Meet&Fit']['ID']);
+        $this->assertSame([$segundo->email], array_column($promocion['To'], 'Address'));
+        $this->assertStringContainsString('Se ha liberado una plaza', $promocion['HTML']);
+        $this->assertStringContainsString('/actividades_usuario', $promocion['Text']);
+
+        $recuperacion = $this->mensajeMailpit($segundoMensajes['Restablece tu contraseña · Meet&Fit']['ID']);
+        $this->assertSame([$segundo->email], array_column($recuperacion['To'], 'Address'));
+        $this->assertStringContainsString('Este enlace caduca', $recuperacion['Text']);
+        $this->assertTrue((bool) preg_match('~/password/reset/([a-f0-9]{64})\?email=~', $recuperacion['Text'], $coincidencias));
+        $this->assertTrue(Password::broker()->tokenExists($segundo, $coincidencias[1]));
+    }
+
+    private function mensajesMailpit(string $correo): Collection
+    {
+        return collect(Http::timeout(5)->withoutRedirecting()->get('http://mailpit:8025/api/v1/search', [
+            'query' => 'to:"'.$correo.'"',
+        ])->throw()->json('messages'));
+    }
+
+    private function mensajeMailpit(string $id): array
+    {
+        return Http::timeout(5)->withoutRedirecting()->get('http://mailpit:8025/api/v1/message/'.$id)->throw()->json();
     }
 
     private function actividad(string $dia, string $cp = '01000'): Demandada

@@ -99,6 +99,12 @@
 - **Consultas.** Los filtros se aplican en SQL antes de paginar. La carga anticipada evita consultas por fila y la paginación prescinde del recuento global. La disponibilidad contempla el aforo ilimitado y cuenta solo las inscripciones confirmadas. El plan de MySQL usó los índices existentes para relacionar lugares y consultar inscripciones. No se modificaron el esquema ni las dependencias.
 - **Evidencias.** Pasaron 42 pruebas y 345 aserciones, Pint, Vite y la caché de rutas. Con MySQL aislado se comprobaron dos páginas y una página vacía, la búsqueda sin acentos y el aforo. Chrome validó el formulario, el cambio de página y el estado vacío en móvil y escritorio.
 
+## Fase 12 · Notificaciones y correo electrónico
+
+- **Avisos.** El participante recibe un correo en español, en HTML y texto, cuando consigue una plaza, entra en espera, recibe una plaza tras la espera o el organizador retira su inscripción. El envío se intenta después de confirmar la transacción y una petición repetida no duplica el aviso. La recuperación conserva el enlace de un solo uso y la misma respuesta pública si la dirección no existe o falla el transporte.
+- **Desarrollo.** Docker usa Mailpit 1.35.1 con SMTP interno y buzón temporal en 127.0.0.1:8025. No hay reenvío ni credenciales de un proveedor. El servidor de Laravel conserva las variables de Compose al arrancar con un archivo local. Fuera de Docker se conserva log como valor de la plantilla.
+- **Evidencias.** Pasaron 45 pruebas y 378 aserciones, Pint, la validación de Compose y la compilación Vite. Con cuentas ficticias, la prueba SMTP comprobó cinco tipos de correo, destinatarios, ausencia de duplicados y un token de recuperación válido. Una prueba HTTP del contenedor verificó el envío a Mailpit desde el formulario de recuperación y la interfaz accesible solo por loopback. La operación queda descrita en [README.md](README.md).
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
@@ -106,4 +112,4 @@
 
 ## Siguiente paso
 
-La fase 11 queda cerrada en la rama `feature/modernization`. La fase 12, Notificaciones y correo electrónico, sigue pendiente.
+La fase 12 queda cerrada en la rama `feature/modernization`. La fase 13, Panel de administración, sigue pendiente.

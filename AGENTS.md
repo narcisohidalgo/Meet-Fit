@@ -4,7 +4,7 @@
 
 Meet&Fit organiza actividades deportivas. Prioriza una experiencia fiable, un código mantenible y una instalación reproducible para un proyecto de portfolio.
 
-- **Actual.** PHP (`^8.5`), Laravel 13 y Eloquent. Vistas Blade con Bootstrap 5.3, Sass, jQuery y Leaflet, compiladas con Vite 8. Composer y npm gestionan las dependencias. Las herramientas de desarrollo incluyen PHPUnit 12 y Laravel Pint.
+- **Actual.** PHP (`^8.5`), Laravel 13 y Eloquent. Vistas Blade con Bootstrap 5.3, Sass, jQuery y Leaflet, compiladas con Vite 8. Composer y npm gestionan las dependencias. Las herramientas de desarrollo incluyen PHPUnit 12, Laravel Pint y Mailpit para el correo local en Docker.
 - **Planificado.** Modernizar el stack y el flujo de desarrollo por fases aprobadas. Las versiones objetivo y las migraciones pertenecen a `ROADMAP.md` cuando exista.
 
 ## Arquitectura y calidad
@@ -16,7 +16,7 @@ Meet&Fit organiza actividades deportivas. Prioriza una experiencia fiable, un c�
 ## Seguridad y autorizaciones
 
 - Trabaja en `Meet-Fit-Clean`. Mantén aislados el repositorio original, el respaldo y el espejo de saneamiento. Las copias preservadas sirven como insumos verificados. Evita trasladar `.git`, fusionar ramas antiguas o reutilizar su configuración de entorno.
-- Guarda los secretos fuera de Git. Usa valores ficticios en `.env.example` y conserva las reglas de exclusión de `.env` y sus variantes. Evita exponer credenciales en diffs, registros o informes. Crea el entorno local a partir de la plantilla con credenciales vigentes. Mantén `log` como transporte de correo predeterminado hasta configurar Mailpit.
+- Guarda los secretos fuera de Git. Usa valores ficticios en `.env.example` y conserva las reglas de exclusión de `.env` y sus variantes. Evita exponer credenciales en diffs, registros o informes. Crea el entorno local a partir de la plantilla con credenciales vigentes. Usa Mailpit para el correo en Docker de desarrollo y log como valor predeterminado fuera de Docker. En las pruebas de correo utiliza cuentas ficticias y evita servicios externos.
 - Solicita autorización explícita antes de crear commits, hacer push, cambiar remotos, reescribir historial, eliminar datos o actuar sobre repositorios históricos o sistemas compartidos. Verifica el destino y limita la acción al alcance aprobado.
 
 ## Fases, pruebas y aceptación

@@ -24,6 +24,6 @@
 ## Configuración y datos de desarrollo
 
 - En producción configura `APP_URL` con el dominio canónico HTTPS, `APP_ENV=production` y `APP_DEBUG=false`. Mantén las cookies seguras y configura el proxy de confianza de acuerdo con la topología real.
-- El correo de desarrollo usa `log`. Mantén los registros de desarrollo protegidos, porque los enlaces de recuperación incluyen tokens de un solo uso. En producción, la recuperación solo emite enlaces cuando se configura un transporte distinto de log o array. Usa un transporte privado y autorizado.
+- Docker de desarrollo captura el correo en Mailpit. Fuera de Docker, log sigue siendo el valor de la plantilla local. Protege el buzón y los registros de desarrollo, porque los enlaces de recuperación incluyen tokens de un solo uso. En producción, la recuperación requiere un transporte autorizado y excluye log, array y Mailpit, así como el failover preconfigurado que escribe en el registro.
 - Los seeders de demostración se reservan al desarrollo y las pruebas. Las cuentas nuevas de demostración se generan con contraseñas aleatorias. Si una base antigua contiene cuentas de demostración, revisa y rota sus credenciales antes de reutilizarla.
 - Las pruebas de esta fase usaron una base aislada y datos ficticios. El estado de la rotación de credenciales históricas se recoge en `PROGRESS.md`.

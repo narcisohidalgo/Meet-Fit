@@ -2,12 +2,13 @@
 
 namespace App\Actions;
 
+use App\Enums\AvisoInscripcion;
 use App\Enums\EstadoInscripcion;
-use App\Mail\UnirseActividad;
 use App\Models\Demandada;
 use App\Models\User;
+use App\Notifications\EstadoInscripcionNotification;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -27,9 +28,8 @@ final class GestionarInscripciones
             $estado = $plazas > 0 ? EstadoInscripcion::Confirmada : EstadoInscripcion::EnEspera;
             $actual->participantes()->create(['id_users' => $usuario->id, 'estado' => $estado]);
 
-            if ($estado === EstadoInscripcion::Confirmada) {
-                $this->enviarConfirmacion($actual, $usuario);
-            }
+            $aviso = $estado === EstadoInscripcion::Confirmada ? AvisoInscripcion::Confirmada : AvisoInscripcion::EnEspera;
+            $this->notificar($actual, $usuario, $aviso);
 
             return $estado;
         }, 3);
@@ -41,7 +41,13 @@ final class GestionarInscripciones
             $actual = $this->bloquear($actividad);
             abort_unless((int) $actor->id === $usuarioId || (int) $actual->id_users === (int) $actor->id, 404);
 
-            $actual->participantes()->where('id_users', $usuarioId)->delete();
+            $bajas = $actual->participantes()->where('id_users', $usuarioId)->delete();
+            if ($bajas > 0 && (int) $actor->id !== $usuarioId) {
+                $usuario = User::find($usuarioId);
+                if ($usuario !== null) {
+                    $this->notificar($actual, $usuario, AvisoInscripcion::Retirada);
+                }
+            }
             $this->promover($actual);
         }, 3);
     }
@@ -89,20 +95,24 @@ final class GestionarInscripciones
             $inscripcion->update(['estado' => EstadoInscripcion::Confirmada]);
 
             if ($inscripcion->usuarios !== null) {
-                $this->enviarConfirmacion($actividad, $inscripcion->usuarios);
+                $this->notificar($actividad, $inscripcion->usuarios, AvisoInscripcion::Promovida);
             }
         }
 
         return $plazas - $pendientes->count();
     }
 
-    private function enviarConfirmacion(Demandada $actividad, User $usuario): void
+    private function notificar(Demandada $actividad, User $usuario, AvisoInscripcion $aviso): void
     {
-        DB::afterCommit(function () use ($actividad, $usuario): void {
+        DB::afterCommit(function () use ($actividad, $usuario, $aviso): void {
             try {
-                Mail::to($usuario->email)->send(new UnirseActividad($usuario, $actividad->actividad->nombre));
+                $usuario->notify(new EstadoInscripcionNotification($aviso, $actividad->actividad->nombre));
             } catch (Throwable $error) {
-                report($error);
+                Log::warning('No se pudo enviar un aviso de inscripción.', [
+                    'aviso' => $aviso->name,
+                    'actividad_id' => $actividad->id,
+                    'error' => $error::class,
+                ]);
             }
         });
     }

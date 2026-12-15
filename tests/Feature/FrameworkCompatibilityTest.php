@@ -2,14 +2,19 @@
 
 namespace Tests\Feature;
 
-use App\Mail\UnirseActividad;
+use App\Enums\AvisoInscripcion;
 use App\Models\User;
+use App\Notifications\EstadoInscripcionNotification;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\SentMessage;
+use Symfony\Component\Mailer\Transport\AbstractTransport;
 use Tests\TestCase;
 
 class FrameworkCompatibilityTest extends TestCase
@@ -68,14 +73,18 @@ class FrameworkCompatibilityTest extends TestCase
             ->assertJsonPath('id', $user->id);
     }
 
-    public function test_the_activity_confirmation_renders_the_existing_mail_view(): void
+    public function test_the_activity_email_renders_both_formats_and_escapes_html(): void
     {
-        $user = new User(['name' => 'Participante de prueba']);
+        $usuario = new User(['name' => 'Participante <b>de prueba</b>']);
+        $mensaje = (new EstadoInscripcionNotification(AvisoInscripcion::Confirmada, 'Actividad & deporte'))->toMail($usuario);
+        $html = view($mensaje->view['html'], $mensaje->viewData)->render();
+        $texto = view($mensaje->view['text'], $mensaje->viewData)->render();
 
-        $message = new UnirseActividad($user, 'Actividad de prueba');
-
-        $message->assertSeeInHtml('Participante de prueba');
-        $message->assertSeeInHtml('Actividad de prueba');
+        $this->assertSame('Plaza confirmada · Meet&Fit', $mensaje->subject);
+        $this->assertStringContainsString('Participante &lt;b&gt;de prueba&lt;/b&gt;', $html);
+        $this->assertStringContainsString('Actividad &amp; deporte', $html);
+        $this->assertStringContainsString('Actividad & deporte', $texto);
+        $this->assertStringContainsString('/actividades_usuario', $texto);
     }
 
     public function test_registration_enforces_the_password_policy_and_only_assigns_public_fields(): void
@@ -122,23 +131,54 @@ class FrameworkCompatibilityTest extends TestCase
         Notification::assertSentTo($usuario, ResetPassword::class, function ($notification, $channels) use ($usuario) {
             $host = parse_url(config('app.url'), PHP_URL_HOST);
 
-            return parse_url($notification->toMail($usuario)->actionUrl, PHP_URL_HOST) === $host;
+            $mensaje = $notification->toMail($usuario);
+
+            return parse_url($mensaje->actionUrl, PHP_URL_HOST) === $host
+                && $mensaje->subject === 'Restablece tu contraseña · Meet&Fit'
+                && $channels === ['mail'];
         });
     }
 
-    public function test_production_recovery_does_not_send_reset_links_to_the_log(): void
+    public function test_production_recovery_disables_local_and_logging_mailers(): void
     {
         $usuario = User::factory()->create();
         $this->app->instance('env', 'production');
-        config(['mail.default' => 'log']);
         Notification::fake();
 
-        $this->withSession(['_token' => 'fixture-token'])
-            ->post('/password/email', ['_token' => 'fixture-token', 'email' => $usuario->email])
-            ->assertSessionHas('status');
+        foreach (['log', 'array', 'mailpit', 'failover'] as $transporte) {
+            config(['mail.default' => $transporte]);
+            $this->withSession(['_token' => 'fixture-token'])
+                ->post('/password/email', ['_token' => 'fixture-token', 'email' => $usuario->email])
+                ->assertSessionHas('status');
+        }
 
         Notification::assertNothingSent();
         $this->assertDatabaseMissing('password_reset_tokens', ['email' => $usuario->email]);
+    }
+
+    public function test_recovery_keeps_the_same_feedback_when_the_transport_fails(): void
+    {
+        $usuario = User::factory()->create();
+        Mail::mailer('array')->setSymfonyTransport(new class extends AbstractTransport
+        {
+            protected function doSend(SentMessage $message): void
+            {
+                throw new TransportException('Fallo de prueba');
+            }
+
+            public function __toString(): string
+            {
+                return 'fallo-prueba';
+            }
+        });
+
+        $feedback = 'Si existe una cuenta con ese correo, recibirás instrucciones para restablecer la contraseña.';
+        $this->withSession(['_token' => 'fixture-token']);
+        foreach ([$usuario->email, 'sin-cuenta@example.test'] as $correo) {
+            $this->post('/password/email', ['_token' => 'fixture-token', 'email' => $correo])
+                ->assertRedirect()
+                ->assertSessionHas('status', $feedback);
+        }
     }
 
     public function test_a_password_reset_consumes_its_token_and_revokes_api_credentials(): void

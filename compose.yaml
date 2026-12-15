@@ -5,8 +5,9 @@ services:
     build:
       context: ./docker/php
     working_dir: /app
-    command: [php, artisan, serve, --host=0.0.0.0, --port=8000]
+    command: [php, artisan, serve, --host=0.0.0.0, --port=8000, --no-reload]
     environment:
+      APP_NAME: Meet&Fit
       APP_ENV: local
       APP_DEBUG: "false"
       APP_URL: http://localhost:8000
@@ -17,12 +18,19 @@ services:
       DB_DATABASE: meetfit
       DB_USERNAME: meetfit
       DB_PASSWORD: "${MEETFIT_DB_PASSWORD:?Define MEETFIT_DB_PASSWORD para el entorno local}"
-      MAIL_MAILER: log
+      MAIL_MAILER: mailpit
+      MAIL_FROM_ADDRESS: avisos@meetfit.test
+      MAIL_FROM_NAME: Meet&Fit
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
       db:
         condition: service_healthy
+      mailpit:
+        condition: service_healthy
+    networks:
+      - default
+      - correo
     volumes:
       - .:/app
       - ./composer.lock:/app/composer.lock:ro
@@ -73,6 +81,26 @@ services:
       start_period: 30s
     volumes:
       - mysql_data:/var/lib/mysql
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    environment:
+      MP_ALLOWED_HOSTS: localhost,127.0.0.1,mailpit
+      MP_DISABLE_VERSION_CHECK: "true"
+      MP_BLOCK_REMOTE_CSS_AND_FONTS: "true"
+    ports:
+      - "127.0.0.1:8025:8025"
+    healthcheck:
+      test: [CMD, /mailpit, readyz]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks:
+      - correo
+
+networks:
+  correo:
+    driver: bridge
 
 volumes:
   php_vendor:

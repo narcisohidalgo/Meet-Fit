@@ -45,6 +45,14 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN'),
         ],
 
+        'mailpit' => [
+            'transport' => 'smtp',
+            'scheme' => 'smtp',
+            'host' => 'mailpit',
+            'port' => 1025,
+            'timeout' => 5,
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],
