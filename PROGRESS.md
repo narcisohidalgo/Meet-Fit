@@ -135,6 +135,13 @@
 - **Aislamiento y persistencia.** Solo se publican la web y la interfaz de Mailpit en loopback. MySQL usa una red interna y la aplicación carece de acceso a la credencial de administración. La base, las sesiones y las claves persisten al recrear contenedores. El buzón es temporal. El inicializador se detiene si faltan credenciales de una base inicializada.
 - **Evidencias.** Arrancaron dos proyectos limpios aislados, uno con ejemplos y otro sin ellos. Se comprobaron el catálogo, la API, Swagger UI, el registro, la reserva y el correo capturado por Mailpit. Tras recrear servicios persistieron las claves, la sesión y la reserva, con los mismos ejemplos. Pasaron 79 pruebas PHPUnit, 766 aserciones, tres recorridos E2E y Pint. El procedimiento está en la [guía de Docker](docs/docker.md).
 
+## Fase 18 · GitHub Actions, CI/CD y calidad del código
+
+- **Automatización.** Un workflow reutiliza Compose para instalar desde los archivos de bloqueo, compilar Vite y ejecutar PHPUnit y Chromium. Comprueba el manifiesto PHP, el estilo con Pint, OpenAPI con Redocly, avisos de Composer y npm y posibles secretos con Gitleaks. La acción de checkout y las imágenes de análisis están fijadas por SHA o digest.
+- **Alcance.** Los cambios solo documentales en pull requests mantienen actionlint y el control de secretos. Las ejecuciones nuevas cancelan las anteriores de la misma referencia. CI requiere lectura del repositorio y usa MySQL temporal y Mailpit. No requiere secretos de GitHub ni programa ejecuciones o despliegues.
+- **Evidencias locales.** En un checkout aislado pasaron la instalación, Vite, 79 pruebas PHPUnit con 766 aserciones, tres recorridos Chromium, actionlint, Pint en el alcance configurado, OpenAPI y las auditorías de dependencias. Se verificaron los alcances de push y pull request y el escaneo de los 20 commits desde el saneamiento. La excepción local de Gitleaks se limita a la clave ficticia del Compose de pruebas. Vite conserva los avisos previos de Sass. Los 28 archivos con diferencias de estilo previas quedan fuera de la comprobación incremental hasta que se modifiquen.
+- **Pendiente.** Confirmar la primera ejecución en GitHub Actions tras publicar el workflow.
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
@@ -142,4 +149,4 @@
 
 ## Siguiente paso
 
-La fase 17 queda cerrada en la rama `feature/modernization`. La fase 18, GitHub Actions, CI/CD y calidad del código, sigue pendiente.
+La fase 18 está implementada y validada localmente en `feature/modernization`, a la espera de consolidación y de la primera ejecución en GitHub Actions. La fase 19, Auditoría final del proyecto, sigue pendiente.

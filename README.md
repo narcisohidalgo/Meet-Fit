@@ -22,3 +22,9 @@ Swagger UI está disponible en http://localhost:8000/api/documentacion con el en
 ## Pruebas
 
 La [guía de pruebas en Docker](docs/pruebas.md) reúne la suite de PHPUnit, la cobertura con PCOV y los recorridos Chromium de Playwright en un entorno aislado.
+
+## Integración continua
+
+GitHub Actions ejecuta [el workflow de CI](.github/workflows/ci.yml) en las publicaciones a main y feature/modernization y en las pull requests dirigidas a esas ramas. En las pull requests que solo cambian documentación Markdown, ejecuta actionlint y el control de secretos. Las ejecuciones nuevas cancelan las anteriores de la misma referencia.
+
+La ejecución completa reutiliza el Compose de pruebas para instalar las dependencias desde los archivos de bloqueo, compilar Vite y ejecutar PHPUnit y Chromium. También valida los manifiestos, el estilo PHP y OpenAPI, y audita las dependencias. Pint comprueba el PHP incorporado o modificado desde la base aplicable y mantiene comprobaciones fijas sobre acciones, peticiones, recursos y pruebas. Gitleaks revisa los cambios de Git con los hallazgos redactados. La única excepción local es el valor ficticio de la clave en el Compose de pruebas.
