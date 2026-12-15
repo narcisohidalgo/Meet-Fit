@@ -75,6 +75,12 @@
 - **Validación y titularidad.** Los nombres respetan el límite del esquema y los apellidos se pueden borrar. La sesión identifica a la persona titular. Las solicitudes que intentan indicar otra cuenta o modificar el correo, el tipo de usuario o el estado de verificación se rechazan. El perfil se sirve con caché privada y sin almacenamiento.
 - **Evidencias.** Pasaron 28 pruebas y 193 aserciones, incluido el acceso de la persona titular, el rechazo a invitados, datos inválidos y campos de identidad, y la preservación de datos al cambiar solo la contraseña. Pint pasó en el PHP modificado. Vite compiló y Chrome completó ambos formularios en móvil y escritorio con MySQL aislado.
 
+## Fase 8 · Gestión de actividades deportivas
+
+- **Flujo.** Alta y edición comparten un formulario. El organizador puede abrir y guardar la edición desde Mis Actividades. El catálogo y la baja conservan sus rutas. Editar conserva la titularidad, el identificador y las inscripciones existentes.
+- **Validación.** Las escrituras requieren una fecha de calendario válida, una hora y referencias existentes. Provincia y municipio se seleccionan en el formulario y se comprueba su coherencia con el lugar cuando se envían. Se conservan los dos formatos históricos de fecha admitidos por el servidor.
+- **Evidencias.** Pasaron 31 pruebas y 218 aserciones, incluido el rechazo de edición para invitados y otras cuentas, la validación del horario y la ubicación, y la preservación de inscripciones. Pint y la compilación Vite pasaron. Chrome verificó los selectores de ubicación, la creación y la edición con MySQL aislado.
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
@@ -82,4 +88,4 @@
 
 ## Siguiente paso
 
-La fase 7 queda cerrada en la rama `feature/modernization`. El siguiente paso del roadmap es la fase 8, **Gestión de actividades deportivas**.
+La fase 8 queda cerrada en la rama `feature/modernization`. El siguiente paso del roadmap es la fase 9, **Participantes, aforo y listas de espera**.

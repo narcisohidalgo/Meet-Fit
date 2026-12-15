@@ -20,6 +20,8 @@ Route::get('/obtener-lugares/{id_municipio}', [ActividadController::class, 'obte
 Route::middleware('auth')->group(function () {
     Route::get('/crear', [DemandadaController::class, 'crear'])->name('actividades.crear');
     Route::post('/reservar', [DemandadaController::class, 'store'])->middleware('throttle:escritura-actividades')->name('actividades.guardar');
+    Route::get('/actividades/{actividadProgramada}/editar', [DemandadaController::class, 'editar'])->whereNumber('actividadProgramada')->name('actividades.editar');
+    Route::patch('/actividades/{actividadProgramada}', [DemandadaController::class, 'actualizar'])->whereNumber('actividadProgramada')->middleware('throttle:escritura-actividades')->name('actividades.actualizar');
     Route::get('/misactividades', [DemandadaController::class, 'misactividades'])->name('actividades.propias');
     Route::delete('/eliminar/id={id}', [DemandadaController::class, 'eliminarActividad'])->whereNumber('id')->middleware('throttle:escritura-actividades')->name('eliminar');
     Route::post('/unirse/id={id}', [ParticipantesController::class, 'unirseActividad'])->whereNumber('id')->middleware('throttle:escritura-actividades')->name('unirse');

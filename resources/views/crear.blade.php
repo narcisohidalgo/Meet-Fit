@@ -1,148 +1,84 @@
 @include('includes.header')
 
-<br><b><br><br><br></b>
+<main class="container py-5 mt-5">
+    <h1 class="mb-4">{{ $actividadProgramada ? 'Editar actividad' : 'Crear actividad' }}</h1>
 
+    @if ($errors->any())
+        <div class="alert alert-danger" role="alert">
+            <p class="mb-1">Revisa los datos de la actividad.</p>
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
+    <form class="card card-body" id="form-confirmar-R" method="POST"
+        action="{{ $actividadProgramada ? route('actividades.actualizar', $actividadProgramada) : route('actividades.guardar') }}">
+        @csrf
+        @if ($actividadProgramada)
+            @method('PATCH')
+        @endif
 
-<form class="border p-5" id="form-confirmar-R" action="{{ route('actividades.guardar') }}" method="POST">
-    @csrf
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="actividad" class="form-label">Actividad</label>
+                <select id="actividad" name="actividad" required class="form-select">
+                    <option value="">Selecciona una actividad</option>
+                    @foreach ($actividades as $actividad)
+                        <option value="{{ $actividad->id }}" @selected($actividad->id === $seleccion['actividad'])>{{ $actividad->nombre }}</option>
+                    @endforeach
+                </select>
+            </div>
 
-    <div class="row">
-    <div class="col-md-6">
+            <div class="col-md-6">
+                <label for="provincia" class="form-label">Provincia</label>
+                <select id="provincia" name="provincia" required class="form-select" data-municipios-url="{{ url('/obtener-municipios') }}">
+                    <option value="">Selecciona una provincia</option>
+                    @foreach ($provincias as $provincia)
+                        <option value="{{ $provincia->id }}" @selected($provincia->id === $seleccion['provincia'])>{{ $provincia->nombre }}</option>
+                    @endforeach
+                </select>
+            </div>
 
-    <div class="form-group mb-3">
-        <label for="actividad" class="form-label"> Actividad</label>
-        <select name="actividad" class="form-select">
-            @foreach ($actividades as $actividad)
-                <option value="{{ $actividad->id }}">{{ $actividad->nombre }}</option>
-            @endforeach
-        </select>
-    </div>
+            <div class="col-md-6">
+                <label for="municipio" class="form-label">Municipio</label>
+                <select id="municipio" name="municipio" required class="form-select" data-lugares-url="{{ url('/obtener-lugares') }}">
+                    <option value="">Selecciona un municipio</option>
+                    @foreach ($municipios as $municipio)
+                        <option value="{{ $municipio->id }}" @selected($municipio->id === $seleccion['municipio'])>{{ $municipio->nombre }}</option>
+                    @endforeach
+                </select>
+            </div>
 
-    <div class="form-group mb-3">
-        <label for="provincia" class="form-label"> Provincia</label>
-        <select name="provincia" id="provincia" class="form-select">
-            @foreach ($provincias as $provincia)
-                <option value="{{ $provincia->id }}">{{ $provincia->nombre }}</option>
-            @endforeach
-        </select>
-    </div>
+            <div class="col-md-6">
+                <label for="lugar" class="form-label">Lugar</label>
+                <select id="lugar" name="lugar" required class="form-select">
+                    <option value="">Selecciona un lugar</option>
+                    @foreach ($lugares as $lugar)
+                        <option value="{{ $lugar->id }}" @selected($lugar->id === $seleccion['lugar'])>{{ $lugar->nombre }}</option>
+                    @endforeach
+                </select>
+            </div>
 
-    <div class="form-group mb-3">
-        <label for="municipio" class="form-label"> Municipio</label>
-        <select name="municipio" id="municipio" class="form-select">
-            @foreach ($municipios as $municipio)
-                <option selected="Seleccione" value="{{ $municipio->id }}">{{ $municipio->nombre }}</option>
-            @endforeach
-        </select>
-    </div>
-</div>
+            <div class="col-md-6">
+                <label for="dia" class="form-label">Fecha</label>
+                <input id="dia" name="dia" type="date" required value="{{ $seleccion['dia'] }}" class="form-control">
+            </div>
 
-<div class="col-md-6">
+            <div class="col-md-6">
+                <label for="hora" class="form-label">Hora</label>
+                <input id="hora" name="hora" type="time" step="1" required value="{{ $seleccion['hora'] }}" class="form-control">
+            </div>
+        </div>
+        <p id="estado-ubicacion" class="text-danger" role="status"></p>
 
-    <div class="form-group mb-3">
-        <label for="lugar" class="form-label"> Lugar</label>
-        <select name="lugar" id="lugar" class="form-select">
-            @foreach ($lugares as $lugar)
-                <option value="{{ $lugar->id }}">{{ $lugar->nombre }}</option>
-            @endforeach
-        </select>
-    </div>
-
-    <div class="mb-3">
-        <label for="dia" class="form-label"> Dia</label>
-        <input name="dia" id="dia" type="date" class="form-control">
-    </div>
-
-
-    <div class="mb-3">
-        <label for="hora" class="form-label">Hora</label>
-        <input name="hora" id="hora" type="time" class="form-control">
-    </div>
-</div>
-</div>
-
-
-    <div class="form-btn mt-5 ">
-        <button id="boton" class="btn btn-primary">Crear Actividad</button>
-    </div>
-
-</form>
-
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        $('#provincia').on('change', function () {
-            const provinciaId = $(this).val();
-
-            // Realizar una solicitud al servidor para obtener los municipios de la provincia seleccionada
-            $.ajax({
-                url: '/obtener-municipios/' + provinciaId, // Ruta en la que obtienes los municipios por id de provincia
-                method: 'GET',
-                success: function (data) {
-                    const municipioSelector = $('#municipio');
-                    municipioSelector.empty();
-                    municipioSelector.append('<option value="">Seleccione Municipio</option>');
-
-                    $.each(data, function (index, municipio) {
-                        municipioSelector.append(new Option(municipio.nombre, municipio.id));
-                    });
-                }
-            });
-        });
-
-        $('#municipio').on('change', function () {
-            const municipioId = $(this).val();
-
-            // Realizar una solicitud al servidor para obtener los lugares del municipio seleccionado
-            $.ajax({
-                url: '/obtener-lugares/' + municipioId, // Ruta en la que obtienes los lugares por id de municipio
-                method: 'GET',
-                success: function (data) {
-                    const lugarSelector = $('#lugar');
-                    lugarSelector.empty();
-                    lugarSelector.append('<option value="">Seleccione Lugar</option>');
-
-                    $.each(data, function (index, lugar) {
-                        lugarSelector.append(new Option(lugar.nombre, lugar.id));
-                    });
-                }
-            });
-        });
-    });
-</script>
-
-
-
+        <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-primary">{{ $actividadProgramada ? 'Guardar cambios' : 'Crear actividad' }}</button>
+            <a class="btn btn-outline-secondary" href="{{ route('actividades.propias') }}">Cancelar</a>
+        </div>
+    </form>
+</main>
 
 @include('includes.footer')
-
-
-    <!-- <div class="form-group">
-        <label for="hora"> Hora</label>
-        <input name="hora" id="hora" type="text">
-    </div>
-    -->
-
-
-<!--
-    <div class="form-group">
-        <label for="actividad"> Actividad</label>
-        <select name="actividad">
-            @foreach ($actividades as $actividad)
-<option value="{{ $actividad->id }}">{{ $actividad->nombre }}</option>
-@endforeach
-        </select>
-    </div>
-    -->
-
-<!--
-    <div class="form-group">
-        <label for="lugar"> Lugar</label>
-        <select name="lugar">
-            @foreach ($lugares as $lugar)
-<option value="{{ $lugar->id }}">{{ $lugar->nombre }}</option>
-@endforeach
-        </select>
-    </div>
-    -->

@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\GuardarActividadRequest;
 use App\Models\Actividad;
+use App\Models\Demandada;
 use App\Models\Lugar;
 use App\Models\Municipio;
 use App\Models\Provincia;
 use App\Queries\ActividadesDisponibles;
+use App\Support\FechaActividad;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,14 +18,16 @@ class DemandadaController extends Controller
 {
     public function __construct(private readonly ActividadesDisponibles $actividadesDisponibles) {}
 
-    public function crear(): View
+    public function crear(Request $request): View
     {
-        return view('crear', [
-            'actividades' => Actividad::all(),
-            'lugares' => Lugar::all(),
-            'provincias' => Provincia::all(),
-            'municipios' => Municipio::all(),
-        ]);
+        return $this->formulario($request);
+    }
+
+    public function editar(Request $request, string $actividadProgramada): View
+    {
+        $actividad = $request->user()->demandadas()->findOrFail($actividadProgramada);
+
+        return $this->formulario($request, $actividad);
     }
 
     public function misactividades(Request $request): View
@@ -56,16 +60,16 @@ class DemandadaController extends Controller
 
     public function store(GuardarActividadRequest $request): RedirectResponse
     {
-        $datos = $request->validated();
-
-        $request->user()->demandadas()->create([
-            'dia' => $datos['dia'] ?? null,
-            'hora' => $datos['hora'] ?? null,
-            'id_actividad' => $datos['actividad'],
-            'id_lugar' => $datos['lugar'],
-        ]);
+        $request->user()->demandadas()->create($request->datosActividad());
 
         return redirect('/misactividades')->with('success', 'Actividad creada correctamente');
+    }
+
+    public function actualizar(GuardarActividadRequest $request, Demandada $actividadProgramada): RedirectResponse
+    {
+        $actividadProgramada->update($request->datosActividad());
+
+        return redirect()->route('actividades.propias')->with('success', 'Actividad actualizada correctamente');
     }
 
     public function eliminarActividad(Request $request, string $id): RedirectResponse
@@ -73,6 +77,35 @@ class DemandadaController extends Controller
         $request->user()->demandadas()->findOrFail($id)->delete();
 
         return redirect('/misactividades')->with('success', 'Actividad eliminada correctamente');
+    }
+
+    private function formulario(Request $request, ?Demandada $actividadProgramada = null): View
+    {
+        $anterior = $request->session()->getOldInput();
+        $seleccion = static fn (string $campo, mixed $valor = null) => array_key_exists($campo, $anterior) ? $anterior[$campo] : $valor;
+
+        $lugarId = (int) filter_var($seleccion('lugar', $actividadProgramada?->id_lugar), FILTER_VALIDATE_INT);
+        $lugar = $lugarId > 0 ? Lugar::with('municipio')->find($lugarId) : null;
+        $provinciaId = (int) filter_var($seleccion('provincia', $lugar?->municipio?->id_provincia), FILTER_VALIDATE_INT);
+        $municipioId = (int) filter_var($seleccion('municipio', $lugar?->id_municipio), FILTER_VALIDATE_INT);
+        $dia = $seleccion('dia', $actividadProgramada?->fecha);
+        $hora = $seleccion('hora', $actividadProgramada?->hora);
+
+        return view('crear', [
+            'actividadProgramada' => $actividadProgramada,
+            'actividades' => Actividad::orderBy('nombre')->get(),
+            'provincias' => Provincia::orderBy('nombre')->get(),
+            'municipios' => Municipio::where('id_provincia', $provinciaId)->orderBy('nombre')->get(),
+            'lugares' => Lugar::where('id_municipio', $municipioId)->orderBy('nombre')->get(),
+            'seleccion' => [
+                'actividad' => (int) filter_var($seleccion('actividad', $actividadProgramada?->id_actividad), FILTER_VALIDATE_INT),
+                'provincia' => $provinciaId,
+                'municipio' => $municipioId,
+                'lugar' => $lugarId,
+                'dia' => is_string($dia) ? FechaActividad::normalizar($dia) : null,
+                'hora' => is_string($hora) ? $hora : '',
+            ],
+        ]);
     }
 
     private function listado(

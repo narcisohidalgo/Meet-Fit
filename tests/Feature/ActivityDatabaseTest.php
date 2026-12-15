@@ -363,6 +363,71 @@ class ActivityDatabaseTest extends TestCase
         $this->assertTrue(Hash::check('frase ficticia para perfil', $titular->fresh()->password));
     }
 
+    public function test_the_organizer_can_edit_an_activity_without_changing_its_owner_or_registrations(): void
+    {
+        $actividad = $this->actividad('14-12-2026');
+        $participante = User::factory()->create();
+        $actividad->participantes()->create(['id_users' => $participante->id]);
+        $lugar = $actividad->lugar;
+
+        $this->actingAs($actividad->usuario)->withSession(['_token' => 'fixture-token'])
+            ->get(route('actividades.editar', $actividad))->assertOk()
+            ->assertViewHas('seleccion', fn (array $seleccion) => $seleccion['dia'] === '2026-12-14'
+                && $seleccion['lugar'] === $lugar->id && $seleccion['municipio'] === $lugar->id_municipio);
+
+        $this->patch(route('actividades.actualizar', $actividad), [
+            '_token' => 'fixture-token',
+            'dia' => '2026-12-16',
+            'hora' => '19:30:45',
+            'actividad' => $actividad->id_actividad,
+            'lugar' => $lugar->id,
+            'municipio' => $lugar->id_municipio,
+            'provincia' => $lugar->municipio->id_provincia,
+        ])->assertRedirect(route('actividades.propias'))->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('actdemandada', [
+            'id' => $actividad->id, 'id_users' => $actividad->id_users,
+            'dia' => '2026-12-16', 'fecha' => '2026-12-16', 'hora' => '19:30:45',
+        ]);
+        $this->assertDatabaseHas('participante', ['id_actdemandada' => $actividad->id, 'id_users' => $participante->id]);
+    }
+
+    public function test_guests_and_other_users_cannot_edit_or_update_an_activity(): void
+    {
+        $actividad = $this->actividad('2026-12-14');
+        $editar = route('actividades.editar', $actividad);
+        $actualizar = route('actividades.actualizar', $actividad);
+        $datos = ['_token' => 'fixture-token', 'dia' => '2026-12-16'];
+
+        $this->get($editar)->assertRedirect(route('login'));
+        $this->withSession(['_token' => 'fixture-token'])->patch($actualizar, $datos)->assertRedirect(route('login'));
+
+        $this->actingAs(User::factory()->create());
+        $this->get($editar)->assertNotFound();
+        $this->patch($actualizar, $datos)->assertNotFound();
+
+        $this->assertSame('2026-12-14', $actividad->fresh()->dia);
+    }
+
+    public function test_activity_writes_require_a_schedule_and_a_coherent_location(): void
+    {
+        $actividad = $this->actividad('2026-12-14');
+        $provincia = Provincia::create(['nombre' => 'Otra provincia']);
+        $otroMunicipio = Municipio::create(['nombre' => 'Otro municipio', 'cp' => '02000', 'id_provincia' => $provincia->id]);
+        $base = ['_token' => 'fixture-token', 'actividad' => $actividad->id_actividad, 'lugar' => $actividad->id_lugar];
+
+        $this->actingAs($actividad->usuario)->withSession(['_token' => 'fixture-token']);
+        $this->post(route('actividades.guardar'), $base)->assertSessionHasErrors(['dia', 'hora']);
+        $this->post(route('actividades.guardar'), $base + ['dia' => '2026-12-17', 'hora' => '25:30'])->assertSessionHasErrors('hora');
+        $this->from(route('actividades.editar', $actividad))->patch(
+            route('actividades.actualizar', $actividad),
+            $base + ['dia' => '2026-12-17', 'hora' => '17:00', 'municipio' => $otroMunicipio->id],
+        )->assertRedirect(route('actividades.editar', $actividad))->assertSessionHasErrors('lugar');
+
+        $this->assertDatabaseCount('actdemandada', 1);
+        $this->assertSame('2026-12-14', $actividad->fresh()->dia);
+    }
+
     private function actividad(string $dia): Demandada
     {
         $usuario = User::factory()->create();

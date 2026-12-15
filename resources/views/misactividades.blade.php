@@ -30,6 +30,8 @@
             <th>Actividad</th>
             <th>Lugar</th>
             <th>Participantes</th>
+            <th>Acciones</th>
+        </tr>
     </thead>
 
     @isset($misactividades)
@@ -42,11 +44,14 @@
             <td>{{ $actividad->lugar->nombre }}</td>
             <td><button class="btn btn-primary" type="button" data-participantes-url="{{ route('participantes.json', ['id' => $actividad->id]) }}">Ver</button></td>
             <td>
-                <form method="POST" action="{{ route('eliminar', ['id' => $actividad->id]) }}">
-                    @csrf
-                    @method('DELETE')
-                    <button class="btn btn-secondary btn-md" type="submit">Eliminar</button>
-                </form>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-outline-primary btn-md" href="{{ route('actividades.editar', $actividad) }}">Editar</a>
+                    <form method="POST" action="{{ route('eliminar', ['id' => $actividad->id]) }}">
+                        @csrf
+                        @method('DELETE')
+                        <button class="btn btn-secondary btn-md" type="submit">Eliminar</button>
+                    </form>
+                </div>
             </td>
 
             </tr>
