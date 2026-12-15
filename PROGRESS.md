@@ -117,6 +117,12 @@
 - **Accesibilidad.** Documento en español, enlace de salto al contenido, foco visible, formularios etiquetados, mensajes de carga y error y devolución del foco al cerrar el diálogo de participantes. Las tablas de administración conservan su estructura y el desplazamiento se limita a su contenedor en móvil. El mapa mantiene el consentimiento y la ubicación local.
 - **Evidencias.** Pasaron 52 pruebas y 506 aserciones y se compiló Vite. Chrome verificó el reflujo a 320 píxeles y la vista de escritorio a 1.440 píxeles, navegación por teclado, estados sin resultados, carga de ubicaciones y activación del mapa con teselas simuladas. Axe-core no detectó incidencias automáticas en las 16 vistas y estados comprobados. La portada definitiva, con una fotografía luminosa de deporte en grupo, pasó la inspección visual y axe-core a 320, 390, 1024 y 1440 píxeles. También se verificó el enlace al catálogo. Bootstrap todavía emite avisos de deprecación de Sass.
 
+## Fase 15 · API REST y documentación OpenAPI
+
+- **Contrato.** La API v1 publica diez operaciones para actividades, deportes, lugares, perfil e inscripciones. Reutiliza los filtros, la validación de horarios y ubicación, la titularidad, el aforo y la lista de espera del sitio web. Se conserva la API anterior en /api/user. El contrato y el uso de tokens quedan descritos en [docs/api.md](docs/api.md).
+- **Seguridad.** Las operaciones privadas requieren Bearer de Sanctum y permisos por operación. Se limita la respuesta a campos explícitos. Las actividades ocultas quedan fuera del catálogo. La API devuelve errores JSON y mantiene el límite de solicitudes. Swagger UI se sirve localmente con la validación remota desactivada y autorización que se borra al recargar.
+- **Evidencias.** Pasaron 58 pruebas y 723 aserciones, Pint, la caché de rutas y la compilación Vite. Opis verifica las respuestas reales contra el contrato y Redocly validó OpenAPI sin avisos con las reglas mínimas. Chrome ejecutó una petición autenticada desde Swagger UI con una cuenta ficticia y comprobó que la autorización no persiste. Composer y npm no notificaron vulnerabilidades.
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
@@ -124,4 +130,4 @@
 
 ## Siguiente paso
 
-La fase 14 queda cerrada en la rama `feature/modernization`. La fase 15, API REST y documentación OpenAPI, sigue pendiente.
+La fase 15 queda cerrada en la rama `feature/modernization`. La fase 16, Pruebas automatizadas, sigue pendiente.

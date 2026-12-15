@@ -1,0 +1,1044 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Meet&Fit API",
+    "version": "1.0.0",
+    "description": "Consulta el catálogo deportivo, publica actividades y gestiona las inscripciones de tu cuenta."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Catálogo",
+      "description": "Identificadores de deportes y ubicaciones para programar actividades."
+    },
+    {
+      "name": "Actividades",
+      "description": "Búsqueda pública y programación por la cuenta organizadora."
+    },
+    {
+      "name": "Inscripciones",
+      "description": "Plazas confirmadas, lista de espera y bajas de la cuenta del token."
+    },
+    {
+      "name": "Cuenta",
+      "description": "Perfil privado del titular autenticado."
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/actividades": {
+      "get": {
+        "operationId": "listarActividades",
+        "tags": [
+          "Actividades"
+        ],
+        "summary": "Buscar actividades publicadas",
+        "description": "La consulta pública excluye las actividades ocultas.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Texto literal en deporte, lugar, municipio o provincia.",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "dia",
+            "in": "query",
+            "description": "Día exacto en YYYY-MM-DD o DD-MM-YYYY.",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[0-9]{2}-[0-9]{2}-[1-9][0-9]{3}$"
+                }
+              ]
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "description": "Inicio inclusivo.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "description": "Fin inclusivo. Debe ser igual o posterior a desde.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "actividad_nombre",
+            "in": "query",
+            "description": "ID de deporte. El valor 0 equivale a todos.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "provincia_nombre",
+            "in": "query",
+            "description": "Nombre de provincia.",
+            "schema": {
+              "type": "string",
+              "maxLength": 191
+            }
+          },
+          {
+            "name": "con_plazas",
+            "in": "query",
+            "description": "Usa 1 para limitar los resultados a actividades con plazas libres o aforo ilimitado.",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                1
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Pagina"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de actividades.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "links",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Actividad"
+                      }
+                    },
+                    "links": {
+                      "$ref": "#/components/schemas/EnlacesPagina"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetadatosPagina"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/Validacion"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limite"
+          }
+        }
+      },
+      "post": {
+        "operationId": "crearActividad",
+        "tags": [
+          "Actividades"
+        ],
+        "summary": "Programar una actividad",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Requiere el permiso de token `actividades:escribir`. La cuenta del token será la organizadora.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatosActividad"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Actividad creada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Actividad"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "Ruta al recurso creado.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          },
+          "422": {
+            "$ref": "#/components/responses/Validacion"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limite"
+          }
+        }
+      }
+    },
+    "/actividades/{actividadProgramada}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ActividadId"
+        }
+      ],
+      "get": {
+        "operationId": "verActividad",
+        "tags": [
+          "Actividades"
+        ],
+        "summary": "Consultar una actividad publicada",
+        "description": "La consulta pública excluye las actividades ocultas.",
+        "responses": {
+          "200": {
+            "description": "Actividad publicada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Actividad"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NoEncontrado"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limite"
+          }
+        }
+      },
+      "put": {
+        "operationId": "actualizarActividad",
+        "tags": [
+          "Actividades"
+        ],
+        "summary": "Actualizar la programación de una actividad",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Requiere el permiso de token `actividades:escribir`. Solo la cuenta organizadora puede editarla. Envía los datos de programación completos. Si se omite el aforo o se envía null, se conserva el valor actual.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatosActividad"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Actividad actualizada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Actividad"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          },
+          "404": {
+            "$ref": "#/components/responses/NoEncontrado"
+          },
+          "422": {
+            "$ref": "#/components/responses/Validacion"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limite"
+          }
+        }
+      }
+    },
+    "/deportes": {
+      "get": {
+        "operationId": "listarDeportes",
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Consultar los deportes",
+        "responses": {
+          "200": {
+            "description": "Deportes ordenados por nombre.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Referencia"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Limite"
+          }
+        }
+      }
+    },
+    "/lugares": {
+      "get": {
+        "operationId": "listarLugares",
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Consultar los lugares deportivos",
+        "parameters": [
+          {
+            "name": "provincia_id",
+            "in": "query",
+            "description": "Identificador de provincia.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "municipio_id",
+            "in": "query",
+            "description": "Identificador de municipio.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Pagina"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de lugares.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "links",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Lugar"
+                      }
+                    },
+                    "links": {
+                      "$ref": "#/components/schemas/EnlacesPagina"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetadatosPagina"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/Validacion"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limite"
+          }
+        }
+      }
+    },
+    "/perfil": {
+      "get": {
+        "operationId": "verPerfil",
+        "tags": [
+          "Cuenta"
+        ],
+        "summary": "Consultar el perfil propio",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Requiere el permiso de token `perfil:leer`.",
+        "responses": {
+          "200": {
+            "description": "Datos de la cuenta del token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Perfil"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limite"
+          }
+        }
+      }
+    },
+    "/inscripciones": {
+      "get": {
+        "operationId": "listarInscripciones",
+        "tags": [
+          "Inscripciones"
+        ],
+        "summary": "Consultar las inscripciones propias",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Requiere el permiso de token `inscripciones:leer`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Pagina"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de inscripciones, incluidas las que pertenecen a actividades ocultas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "links",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Inscripcion"
+                      }
+                    },
+                    "links": {
+                      "$ref": "#/components/schemas/EnlacesPagina"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MetadatosPagina"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          },
+          "422": {
+            "$ref": "#/components/responses/Validacion"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limite"
+          }
+        }
+      }
+    },
+    "/actividades/{actividadProgramada}/inscripcion": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ActividadId"
+        }
+      ],
+      "put": {
+        "operationId": "inscribirse",
+        "tags": [
+          "Inscripciones"
+        ],
+        "summary": "Solicitar plaza en una actividad",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Requiere el permiso de token `inscripciones:escribir`. Devuelve confirmada o en_espera. Repetir la solicitud conserva la inscripción existente.",
+        "responses": {
+          "200": {
+            "description": "Estado de la inscripción propia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Inscripcion"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          },
+          "404": {
+            "$ref": "#/components/responses/NoEncontrado"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limite"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "cancelarInscripcion",
+        "tags": [
+          "Inscripciones"
+        ],
+        "summary": "Cancelar la inscripción propia",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Requiere el permiso de token `inscripciones:escribir`. Se puede cancelar incluso si la actividad se ha ocultado. Repetir la solicitud no cambia el resultado.",
+        "responses": {
+          "204": {
+            "description": "Sin inscripción activa. Respuesta sin cuerpo."
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limite"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Token personal de Sanctum enviado en Authorization. Consulta el permiso exigido por cada operación."
+      }
+    },
+    "parameters": {
+      "ActividadId": {
+        "name": "actividadProgramada",
+        "in": "path",
+        "required": true,
+        "description": "Identificador de actividad programada.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "Pagina": {
+        "name": "page",
+        "in": "query",
+        "description": "Número de página. Los enlaces devuelven las páginas anterior y siguiente.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "default": 1
+        }
+      }
+    },
+    "schemas": {
+      "Referencia": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "nombre"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "nombre": {
+            "type": "string"
+          }
+        }
+      },
+      "Lugar": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "nombre",
+          "municipio",
+          "provincia"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "municipio": {
+            "$ref": "#/components/schemas/Referencia"
+          },
+          "provincia": {
+            "$ref": "#/components/schemas/Referencia"
+          }
+        }
+      },
+      "Actividad": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "fecha",
+          "hora",
+          "deporte",
+          "lugar",
+          "aforo",
+          "plazas_disponibles"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "fecha": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Fecha normalizada. Puede ser null en registros históricos."
+          },
+          "hora": {
+            "type": "string"
+          },
+          "deporte": {
+            "$ref": "#/components/schemas/Referencia"
+          },
+          "lugar": {
+            "$ref": "#/components/schemas/Lugar"
+          },
+          "aforo": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "plazas_disponibles": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Null indica aforo ilimitado."
+          }
+        }
+      },
+      "DatosActividad": {
+        "type": "object",
+        "required": [
+          "dia",
+          "hora",
+          "actividad",
+          "lugar"
+        ],
+        "properties": {
+          "dia": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]{2}-[0-9]{2}-[1-9][0-9]{3}$"
+              }
+            ]
+          },
+          "hora": {
+            "type": "string",
+            "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9])?$",
+            "examples": [
+              "17:30"
+            ]
+          },
+          "actividad": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "ID de deporte."
+          },
+          "lugar": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "ID de lugar deportivo."
+          },
+          "provincia": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "description": "Si se indica, debe corresponder al lugar."
+          },
+          "municipio": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "description": "Si se indica, debe corresponder al lugar."
+          },
+          "aforo": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 65535,
+            "description": "En creación, si se omite o es null se asignan 20 plazas. En edición se conserva el aforo previo."
+          }
+        }
+      },
+      "Perfil": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "nombre",
+          "apellidos",
+          "email"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "apellidos": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          }
+        }
+      },
+      "Inscripcion": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "actividad_id",
+          "estado"
+        ],
+        "properties": {
+          "actividad_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "confirmada",
+              "en_espera"
+            ]
+          }
+        }
+      },
+      "EnlacesPagina": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "first",
+          "last",
+          "prev",
+          "next"
+        ],
+        "properties": {
+          "first": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "last": {
+            "type": "null"
+          },
+          "prev": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri-reference"
+          },
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri-reference"
+          }
+        }
+      },
+      "MetadatosPagina": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "current_page",
+          "current_page_url",
+          "from",
+          "path",
+          "per_page",
+          "to"
+        ],
+        "properties": {
+          "current_page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "current_page_url": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "from": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "path": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "per_page": {
+            "type": "integer",
+            "const": 20
+          },
+          "to": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ErrorValidacion": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message",
+          "errors"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "NoAutenticado": {
+        "description": "Token ausente, inválido, caducado o revocado.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string",
+              "const": "Bearer"
+            }
+          }
+        }
+      },
+      "SinPermiso": {
+        "description": "El token carece del permiso requerido.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NoEncontrado": {
+        "description": "Recurso inexistente o fuera del acceso permitido.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Validacion": {
+        "description": "Parámetros o datos de entrada no válidos.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorValidacion"
+            }
+          }
+        }
+      },
+      "Limite": {
+        "description": "Se superó el límite de solicitudes.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

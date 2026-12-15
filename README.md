@@ -18,3 +18,7 @@ La prueba de integración usa SQLite en memoria y direcciones únicas para compr
 ```sh
 docker compose --env-file .env.docker.local run --rm -e MEETFIT_TEST_MAILPIT=1 app php artisan test --filter=mailpit
 ```
+
+## API
+
+Swagger UI está disponible en http://127.0.0.1:8000/api/documentacion con el entorno Docker en marcha. Consulta el [contrato OpenAPI y el uso de tokens](docs/api.md).
