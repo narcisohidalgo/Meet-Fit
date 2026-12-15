@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+
+APP_KEY=$(cat /run/meetfit/app/key)
+DB_PASSWORD=$(cat /run/meetfit/mysql/password)
+export APP_KEY DB_PASSWORD
+
+if [ "${1:-}" = arrancar ]; then
+    case "${MEETFIT_DEMO:-1}" in
+        0|1) ;;
+        *) printf '%s\n' 'MEETFIT_DEMO admite 0 o 1.' >&2; exit 1 ;;
+    esac
+
+    php artisan migrate --force --no-interaction
+    if [ "${MEETFIT_DEMO:-1}" = 1 ]; then
+        php artisan db:seed --class=DemostracionDockerSeeder --no-interaction
+    fi
+
+    set -- php artisan serve --host=0.0.0.0 --port=8000 --no-reload
+fi
+
+exec "$@"

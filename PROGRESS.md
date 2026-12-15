@@ -129,6 +129,12 @@
 - **Navegador.** Playwright automatiza la publicación y el paso de espera a plaza confirmada con tres cuentas, la recuperación mediante Mailpit y el consentimiento separado para mapa y ubicación en móvil. La ubicación se simula y las teselas se interceptan durante esa prueba.
 - **Evidencias.** Pasaron 79 pruebas PHPUnit con 766 aserciones y tres recorridos Chromium. PCOV midió un 94,68 % de cobertura de líneas en app/. Pint, la compilación Vite y la auditoría npm pasaron. La ejecución se repitió con una base MySQL recién creada, buzón temporal y puertos privados. Los comandos se recogen en la [guía de pruebas](docs/pruebas.md).
 
+## Fase 17 · Docker y contenerización
+
+- **Instalación.** Compose construye la imagen de Laravel y los activos de Vite desde los bloqueos versionados. Un servicio de inicio genera las credenciales en volúmenes del proyecto. La aplicación aplica las migraciones, arranca sin privilegios de root y carga tres ejemplos solo cuando la base está vacía. La demostración se puede desactivar.
+- **Aislamiento y persistencia.** Solo se publican la web y la interfaz de Mailpit en loopback. MySQL usa una red interna y la aplicación carece de acceso a la credencial de administración. La base, las sesiones y las claves persisten al recrear contenedores. El buzón es temporal. El inicializador se detiene si faltan credenciales de una base inicializada.
+- **Evidencias.** Arrancaron dos proyectos limpios aislados, uno con ejemplos y otro sin ellos. Se comprobaron el catálogo, la API, Swagger UI, el registro, la reserva y el correo capturado por Mailpit. Tras recrear servicios persistieron las claves, la sesión y la reserva, con los mismos ejemplos. Pasaron 79 pruebas PHPUnit, 766 aserciones, tres recorridos E2E y Pint. El procedimiento está en la [guía de Docker](docs/docker.md).
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
@@ -136,4 +142,4 @@
 
 ## Siguiente paso
 
-La fase 16 queda cerrada en la rama `feature/modernization`. La fase 17, Docker y contenerización, sigue pendiente.
+La fase 17 queda cerrada en la rama `feature/modernization`. La fase 18, GitHub Actions, CI/CD y calidad del código, sigue pendiente.

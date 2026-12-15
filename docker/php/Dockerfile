@@ -24,4 +24,35 @@ RUN curl --fail --silent --show-error --location https://pecl.php.net/get/pcov-1
     && echo 'pcov.enabled=0' >> /usr/local/etc/php/conf.d/docker-php-ext-pcov.ini \
     && rm -f /tmp/pcov.tgz
 
+FROM node:24.24.0-bookworm-slim AS assets
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY vite.config.js ./
+COPY resources/ resources/
+COPY public/ public/
+RUN npm run build
+
+FROM runtime AS dependencias
+COPY composer.json composer.lock ./
+RUN COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --no-autoloader --no-scripts --no-interaction --prefer-dist --no-progress
+
+FROM runtime AS local
+COPY --from=dependencias /app/vendor/ vendor/
+COPY artisan composer.json composer.lock ./
+COPY app/ app/
+COPY bootstrap/ bootstrap/
+COPY config/ config/
+COPY database/ database/
+COPY public/ public/
+COPY resources/ resources/
+COPY routes/ routes/
+COPY --from=assets /app/public/build/ public/build/
+COPY --chmod=755 docker/php/meetfit-local /usr/local/bin/meetfit
+RUN COMPOSER_ALLOW_SUPERUSER=1 composer dump-autoload --no-dev --optimize --no-interaction \
+    && chown -R www-data:www-data storage
+USER www-data
+ENTRYPOINT ["/usr/local/bin/meetfit"]
+CMD ["arrancar"]
+
 FROM runtime AS development

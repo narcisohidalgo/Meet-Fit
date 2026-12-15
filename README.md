@@ -1,27 +1,23 @@
 <h1>Meet&Fit</h1>
 <p>Meet&Fit es una aplicación web donde los usuarios pueden registrarse para crear diferentes actividades deportivas y también tienen la opción de unirse a actividades deportivas creadas por otros usuarios</p>
 
-## Correo local
+## Arranque local
 
-Con el entorno Docker preparado, arranca la aplicación con el archivo local de variables de Compose.
-
-```sh
-docker compose --env-file .env.docker.local up -d --wait app
-```
-
-El buzón de [Mailpit](http://127.0.0.1:8025) captura el correo que envía Laravel a mailpit:1025. Solo se publica su interfaz HTTP en localhost y el buzón es temporal. Usa direcciones ficticias terminadas en .test. Compose no configura ningún servicio externo de correo ni reenvío. Fuera de Docker, la plantilla local mantiene el transporte log.
-
-Los avisos de inscripción se envían tras confirmar la operación. Cubren la plaza confirmada, la entrada en espera, la promoción y la retirada por el organizador. La baja voluntaria se confirma en pantalla. El correo de recuperación incluye un enlace de un solo uso y también llega a Mailpit.
-
-La prueba de integración usa SQLite en memoria y direcciones únicas para comprobar los mensajes por SMTP y la API de Mailpit. Las demás pruebas usan un transporte en memoria.
+Desde un clon limpio, abre la raíz del proyecto y ejecuta el siguiente comando. Solo necesitas Git y Docker con Compose y contenedores Linux.
 
 ```sh
-docker compose --env-file .env.docker.local run --rm -e MEETFIT_TEST_MAILPIT=1 app php artisan test --filter=mailpit
+docker compose --env-file .env.example up --build -d --wait --wait-timeout 180
 ```
+
+Abre [Meet&Fit](http://localhost:8000). Docker instala las dependencias desde los archivos de bloqueo, compila los activos, genera las credenciales locales y aplica las migraciones. Una base vacía recibe tres actividades de demostración. Crea una cuenta desde la interfaz para probar los flujos de inscripción y organización.
+
+Usa [Mailpit](http://localhost:8025) para consultar el correo local. Laravel envía por SMTP dentro de Docker. El buzón es temporal y la instalación no configura reenvío. Usa direcciones de prueba con dominio .test.
+
+La [guía de Docker](docs/docker.md) describe la persistencia, la separación entre proyectos y las opciones de arranque.
 
 ## API
 
-Swagger UI está disponible en http://127.0.0.1:8000/api/documentacion con el entorno Docker en marcha. Consulta el [contrato OpenAPI y el uso de tokens](docs/api.md).
+Swagger UI está disponible en http://localhost:8000/api/documentacion con el entorno Docker en marcha. Consulta el [contrato OpenAPI y el uso de tokens](docs/api.md).
 
 ## Pruebas
 

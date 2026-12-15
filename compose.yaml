@@ -1,86 +1,85 @@
-name: meetfit-dev
-
 services:
+  secretos:
+    image: php:8.5.13-cli-bookworm
+    command: [php, /usr/local/lib/meetfit-secretos.php]
+    network_mode: none
+    read_only: true
+    volumes:
+      - ./docker/php/inicializar-secretos.php:/usr/local/lib/meetfit-secretos.php:ro
+      - clave_app:/run/meetfit/app
+      - clave_mysql:/run/meetfit/mysql
+      - clave_mysql_root:/run/meetfit/root
+      - mysql_data:/data:ro
+
   app:
     build:
-      context: ./docker/php
-    working_dir: /app
-    command: [php, artisan, serve, --host=0.0.0.0, --port=8000, --no-reload]
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: local
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
     environment:
       APP_NAME: Meet&Fit
       APP_ENV: local
       APP_DEBUG: "false"
-      APP_URL: http://localhost:8000
-      APP_KEY: "${MEETFIT_APP_KEY:?Define MEETFIT_APP_KEY para el entorno local}"
+      APP_URL: "http://localhost:${MEETFIT_HTTP_PORT:-8000}"
       DB_CONNECTION: mysql
       DB_HOST: db
       DB_PORT: "3306"
       DB_DATABASE: meetfit
       DB_USERNAME: meetfit
-      DB_PASSWORD: "${MEETFIT_DB_PASSWORD:?Define MEETFIT_DB_PASSWORD para el entorno local}"
+      MEETFIT_DEMO: "${MEETFIT_DEMO:-1}"
       MAIL_MAILER: mailpit
       MAIL_FROM_ADDRESS: avisos@meetfit.test
       MAIL_FROM_NAME: Meet&Fit
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${MEETFIT_HTTP_PORT:-8000}:8000"
     depends_on:
       db:
         condition: service_healthy
       mailpit:
         condition: service_healthy
+    healthcheck:
+      test: [CMD, php, -r, "exit(@file_get_contents('http://localhost:8000/todasactividades', false, stream_context_create(['http' => ['timeout' => 3]])) === false ? 1 : 0);"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
     networks:
-      - default
+      - datos
       - correo
     volumes:
-      - .:/app
-      - ./composer.lock:/app/composer.lock:ro
-      - type: volume
-        source: php_vendor
-        target: /app/vendor
-        volume:
-          nocopy: true
-      - type: volume
-        source: vite_build
-        target: /app/public/build
-        volume:
-          nocopy: true
+      - clave_app:/run/meetfit/app:ro
+      - clave_mysql:/run/meetfit/mysql:ro
       - app_storage:/app/storage
-      - bootstrap_cache:/app/bootstrap/cache
-
-  node:
-    image: node:24.24.0-bookworm-slim
-    profiles: [tools]
-    working_dir: /app
-    volumes:
-      - .:/app
-      - ./package-lock.json:/app/package-lock.json:ro
-      - type: volume
-        source: node_modules
-        target: /app/node_modules
-        volume:
-          nocopy: true
-      - type: volume
-        source: vite_build
-        target: /app/public/build
-        volume:
-          nocopy: true
 
   db:
     image: mysql:8.4.13.1
     command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
+    depends_on:
+      secretos:
+        condition: service_completed_successfully
     environment:
       MYSQL_DATABASE: meetfit
       MYSQL_USER: meetfit
-      MYSQL_PASSWORD: "${MEETFIT_DB_PASSWORD:?Define MEETFIT_DB_PASSWORD para el entorno local}"
-      MYSQL_ROOT_PASSWORD: "${MEETFIT_DB_ROOT_PASSWORD:?Define MEETFIT_DB_ROOT_PASSWORD para el entorno local}"
+      MYSQL_PASSWORD_FILE: /run/meetfit/mysql/password
+      MYSQL_ROOT_PASSWORD_FILE: /run/meetfit/root/password
     healthcheck:
       test: [CMD, mysqladmin, ping, --host=127.0.0.1, --silent]
       interval: 5s
       timeout: 3s
       retries: 12
       start_period: 30s
+    networks:
+      - datos
     volumes:
       - mysql_data:/var/lib/mysql
+      - clave_mysql:/run/meetfit/mysql:ro
+      - clave_mysql_root:/run/meetfit/root:ro
 
   mailpit:
     image: axllent/mailpit:v1.35.1
@@ -89,7 +88,7 @@ services:
       MP_DISABLE_VERSION_CHECK: "true"
       MP_BLOCK_REMOTE_CSS_AND_FONTS: "true"
     ports:
-      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:${MEETFIT_MAILPIT_PORT:-8025}:8025"
     healthcheck:
       test: [CMD, /mailpit, readyz]
       interval: 5s
@@ -99,13 +98,14 @@ services:
       - correo
 
 networks:
+  datos:
+    internal: true
   correo:
     driver: bridge
 
 volumes:
-  php_vendor:
-  node_modules:
-  vite_build:
-  app_storage:
-  bootstrap_cache:
   mysql_data:
+  app_storage:
+  clave_app:
+  clave_mysql:
+  clave_mysql_root:
