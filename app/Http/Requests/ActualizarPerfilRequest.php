@@ -17,6 +17,7 @@ class ActualizarPerfilRequest extends FormRequest
             'user_id' => ['prohibited'],
             'email' => ['prohibited'],
             'tipo' => ['prohibited'],
+            'es_administrador' => ['prohibited'],
             'email_verified_at' => ['prohibited'],
             'current_password' => ['required', 'current_password:web'],
             'new_password' => ['required_if:seccion,contrasena', 'nullable', 'confirmed', Password::defaults()],

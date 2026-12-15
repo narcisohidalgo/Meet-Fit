@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ActividadController;
+use App\Http\Controllers\Admin\PanelController;
 use App\Http\Controllers\DemandadaController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ParticipantesController;
@@ -33,6 +34,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/actividades_usuario', [ParticipantesController::class, 'mostrarActividadesUsuario'])->name('usuario.actividades');
     Route::get('/perfil', [PerfilUsuarioController::class, 'mostrarPerfil'])->name('perfil');
     Route::post('/perfil/modificar', [PerfilUsuarioController::class, 'modificarPerfil'])->middleware('throttle:modificacion-perfil')->name('perfil.modificar');
+});
+
+Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'can:administrar'])->group(function () {
+    Route::get('/', [PanelController::class, 'actividades'])->name('actividades');
+    Route::get('/usuarios', [PanelController::class, 'usuarios'])->name('usuarios');
+    Route::get('/historial', [PanelController::class, 'historial'])->name('historial');
+    Route::get('/actividades/{actividadProgramada}/moderacion', [PanelController::class, 'confirmar'])
+        ->whereNumber('actividadProgramada')->name('actividades.confirmar');
+    Route::patch('/actividades/{actividadProgramada}/moderacion', [PanelController::class, 'moderar'])
+        ->whereNumber('actividadProgramada')->middleware('throttle:moderacion-actividades')->name('actividades.moderar');
 });
 
 Auth::routes();

@@ -3,6 +3,9 @@
 <main class="container py-5 mt-5">
     <h1>Participantes de {{ $actividad->actividad->nombre }}</h1>
     <p>{{ $actividad->confirmados->count() }} {{ $actividad->aforo === null ? 'plazas confirmadas, sin límite' : 'de '.$actividad->aforo.' plazas confirmadas' }}</p>
+    @if ($actividad->oculta)
+        <p class="alert alert-warning">Esta actividad está oculta del catálogo. Las nuevas inscripciones y promociones están pausadas.</p>
+    @endif
     @if (session()->has('success'))
         <p class="alert alert-success" role="status">{{ session('success') }}</p>
     @endif

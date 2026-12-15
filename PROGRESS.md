@@ -105,6 +105,12 @@
 - **Desarrollo.** Docker usa Mailpit 1.35.1 con SMTP interno y buzón temporal en 127.0.0.1:8025. No hay reenvío ni credenciales de un proveedor. El servidor de Laravel conserva las variables de Compose al arrancar con un archivo local. Fuera de Docker se conserva log como valor de la plantilla.
 - **Evidencias.** Pasaron 45 pruebas y 378 aserciones, Pint, la validación de Compose y la compilación Vite. Con cuentas ficticias, la prueba SMTP comprobó cinco tipos de correo, destinatarios, ausencia de duplicados y un token de recuperación válido. Una prueba HTTP del contenedor verificó el envío a Mailpit desde el formulario de recuperación y la interfaz accesible solo por loopback. La operación queda descrita en [README.md](README.md).
 
+## Fase 13 · Panel de administración
+
+- **Panel y acceso.** Las cuentas con permiso administrativo explícito pueden consultar actividades, cuentas e historial en listados paginados. El permiso parte de denegado y es independiente del campo histórico tipo. La consulta de cuentas omite correos. La moderación exige sesión web, CSRF, contraseña actual, un motivo válido y límite por cuenta.
+- **Moderación.** Ocultar retira del catálogo y del mapa y pausa altas y promociones. Se mantienen las inscripciones y se permiten bajas. Restaurar reanuda la cola según el aforo. El cambio y su auditoría son atómicos. Las operaciones repetidas con el mismo estado no duplican el historial. El aprovisionamiento queda descrito en [Seguridad](docs/seguridad.md#panel-de-administración).
+- **Evidencias.** Pasaron 52 pruebas y 506 aserciones, Pint, Vite y la caché de rutas. En MySQL aislado la migración conservó cuentas, actividades e inscripciones previas sin conceder permisos por el rol antiguo. También pasó la carrera entre moderación e inscripción. Chrome verificó el flujo de moderación en móvil y escritorio con una cuenta ficticia. No se concedieron permisos fuera de la prueba.
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
@@ -112,4 +118,4 @@
 
 ## Siguiente paso
 
-La fase 12 queda cerrada en la rama `feature/modernization`. La fase 13, Panel de administración, sigue pendiente.
+La fase 13 queda cerrada en la rama `feature/modernization`. La fase 14, Diseño y experiencia de usuario, sigue pendiente.

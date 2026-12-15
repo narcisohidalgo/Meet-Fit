@@ -54,6 +54,7 @@ class RouteServiceProvider extends ServiceProvider
             'confirmacion-contrasena' => 10,
             'modificacion-perfil' => 10,
             'escritura-actividades' => 30,
+            'moderacion-actividades' => 10,
         ] as $nombre => $intentos) {
             RateLimiter::for($nombre, fn (Request $request) => Limit::perMinute($intentos)->by($request->user()->id));
         }

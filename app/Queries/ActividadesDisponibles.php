@@ -14,7 +14,7 @@ final class ActividadesDisponibles
     /** @return Paginator<int, Demandada> */
     public function obtener(?User $usuario, array $filtros): Paginator
     {
-        $consulta = Demandada::with(['actividad', 'lugar.municipio.provincia'])->withCount('confirmados');
+        $consulta = Demandada::with(['actividad', 'lugar.municipio.provincia'])->where('oculta', false)->withCount('confirmados');
 
         if ($usuario !== null) {
             $consulta->withExists([

@@ -26,7 +26,12 @@
                         <td>{{ $actividad->hora }}</td>
                         <td>{{ $actividad->actividad->nombre }}</td>
                         <td>{{ $actividad->lugar->nombre }}</td>
-                        <td>{{ $inscripcion->estado === \App\Enums\EstadoInscripcion::Confirmada ? 'Confirmada' : 'En lista de espera' }}</td>
+                        <td>
+                            {{ $inscripcion->estado === \App\Enums\EstadoInscripcion::Confirmada ? 'Confirmada' : 'En lista de espera' }}
+                            @if ($actividad->oculta)
+                                <span class="d-block text-body-secondary">Actividad oculta del catálogo</span>
+                            @endif
+                        </td>
                         <td>
                             <form method="POST" action="{{ route('inscripciones.cancelar', $actividad) }}">
                                 @csrf

@@ -35,6 +35,7 @@ class GuardarActividadRequest extends FormRequest
             'lugar' => ['required', 'integer', 'exists:lugar,id'],
             'aforo' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:65535'],
             'id_users' => ['prohibited'],
+            'oculta' => ['prohibited'],
         ];
     }
 

@@ -40,7 +40,12 @@
         <tr>
             <td>{{ $actividad->hora }}</td>
             <td>{{ $actividad->dia }}</td>
-            <td>{{ $actividad->actividad->nombre }}</td>
+            <td>
+                {{ $actividad->actividad->nombre }}
+                @if ($actividad->oculta)
+                    <span class="d-block text-body-secondary">Oculta del catálogo</span>
+                @endif
+            </td>
             <td>{{ $actividad->lugar->nombre }}</td>
             <td>{{ $actividad->confirmados_count }}{{ $actividad->aforo !== null ? ' / '.$actividad->aforo : ' confirmadas' }} · {{ $actividad->en_espera_count }} en espera</td>
             <td>

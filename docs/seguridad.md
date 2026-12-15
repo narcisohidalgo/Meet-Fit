@@ -13,6 +13,8 @@
 | Consultar o cancelar la inscripción propia | Sesión web del titular. La cancelación usa DELETE y protección CSRF. |
 | Consultar y modificar el perfil | Sesión de la cuenta actual. La modificación exige la contraseña actual y protección CSRF. |
 | Consultar `/api/user` | Token Bearer de Sanctum vigente. La respuesta contiene solo los campos previstos de la cuenta del token. |
+| Consultar el panel, las cuentas y el historial | Sesión web y permiso de administración concedido explícitamente. |
+| Ocultar o restaurar una actividad | Sesión web con permiso administrativo, PATCH, CSRF, contraseña actual y límite de intentos. |
 
 ## Controles de cuenta
 
@@ -20,6 +22,22 @@
 - El inicio de sesión, registro, recuperación, confirmación y escrituras autenticadas tienen límites separados. Las solicitudes de recuperación reciben el mismo mensaje para cualquier dirección válida y el enlace usa el dominio de `APP_URL`.
 - Al cambiar o restablecer la contraseña se rota el token de recuerdo y se revocan los tokens de API. Laravel verifica la contraseña de las sesiones existentes en las siguientes peticiones. El cambio desde el perfil renueva la sesión actual. Los tokens de Sanctum caducan a los 30 días de su emisión.
 - Los formularios de escritura requieren CSRF y los valores de participantes y catálogos se insertan como texto. Las respuestas incluyen controles de caché, encuadre, tipo de contenido y origen de formularios. CORS queda cerrado por defecto para navegadores de otros orígenes.
+
+## Panel de administración
+
+El panel en /admin muestra actividades, cuentas e historial. El listado de cuentas solo muestra identificador, nombre, acceso y fecha de alta. Las acciones de moderación requieren el permiso administrativo, protección CSRF, la contraseña actual y un motivo de la lista permitida. El límite es de diez intentos por minuto y cuenta.
+
+Ocultar retira la actividad del catálogo y del mapa y pausa las nuevas inscripciones y promociones. Conserva las plazas confirmadas y permite las bajas. Restaurar reactiva el catálogo y aplica la lista de espera por orden de alta según el aforo. El cambio y el historial se guardan en la misma transacción, bajo el bloqueo de la actividad. El historial conserva fecha, identificadores, acción y motivo incluso si el organizador elimina la actividad.
+
+Después de aplicar la migración, ninguna cuenta tiene acceso administrativo por defecto. El campo histórico `tipo` no concede permisos. Tras autorizar a una cuenta existente, el operador puede conceder el permiso desde una consola de Laravel en el entorno correspondiente.
+
+```php
+$cuenta = \App\Models\User::where('email', 'cuenta-autorizada@example.test')->sole();
+$cuenta->es_administrador = true;
+$cuenta->save();
+```
+
+Para revocarlo, asigna false en la misma cuenta. Las solicitudes posteriores requieren el permiso vigente. La concesión y la revocación se gestionan desde la consola por un operador autorizado.
 
 ## Configuración y datos de desarrollo
 

@@ -35,8 +35,8 @@
         @if (Auth::check())
             <nav class="nar_navbar navbar navbar-expand-lg bg-body-tertiary fixed-top">
                 <div class="container-fluid">
-                    <a href="index" id="cabecera-img" class="cabecera-img" href="index"><img
-                            src="{{ 'img/logodeporte1.png' }}"></a>
+                    <a href="{{ url('/index') }}" id="cabecera-img" class="cabecera-img"><img
+                            src="{{ asset('img/logodeporte1.png') }}"></a>
                     <a class="restaurante navbar-brand">Meet & Fit</a>
                     <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                         data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
@@ -51,19 +51,22 @@
                                     {{ Auth::user()->name }}</a>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li><a class="dropdown-item" id="todasactividades" aria-current="page"
-                                            href="todasactividades">Todas las Actividades</a>
+                                            href="{{ route('actividades.catalogo') }}">Todas las Actividades</a>
                                     </li>
 
                                     <li><a class="dropdown-item" id="misactividades" aria-current="page"
-                                            href="misactividades">Mis Actividades</a>
+                                            href="{{ route('actividades.propias') }}">Mis Actividades</a>
                                     </li>
-                                    <li><a class="dropdown-item" id="perfil" aria-current="page" href="perfil">Mi
+                                    <li><a class="dropdown-item" id="perfil" aria-current="page" href="{{ route('perfil') }}">Mi
                                             perfil</a>
                                     </li>
                                     <li><a class="dropdown-item" id="misparticipaciones" aria-current="page"
-                                            href="actividades_usuario">Mis
+                                            href="{{ route('usuario.actividades') }}">Mis
                                             Participaciones</a>
                                     </li>
+                                    @can('administrar')
+                                        <li><a class="dropdown-item" href="{{ route('admin.actividades') }}">Administración</a></li>
+                                    @endcan
                                     <li><a class="dropdown-item" href="{{ route('logout') }}"
                                             onclick="event.preventDefault();document.getElementById('logout-form').submit()"
                                             class=""><i class="fa"></i>Cerrar Sesión</a>
@@ -82,7 +85,7 @@
         @else
             <nav class="nar_navbar navbar navbar-expand-lg bg-body-tertiary fixed-top">
                 <div class="container-fluid">
-                    <a href="index" id="cabecera-img" class="cabecera-img"><img src="{{ 'img/logodeporte1.png' }}"></a>
+                    <a href="index" id="cabecera-img" class="cabecera-img"><img src="{{ asset('img/logodeporte1.png') }}"></a>
                     <a class="navbar-brand">Meet & Fit</a>
                     <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                         data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"

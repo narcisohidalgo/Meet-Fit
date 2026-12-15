@@ -94,6 +94,7 @@ class FrameworkCompatibilityTest extends TestCase
             'name' => 'Cuenta de prueba',
             'email' => 'registro@example.test',
             'tipo' => 'administrador',
+            'es_administrador' => true,
         ];
 
         $this->withSession(['_token' => 'fixture-token'])->post('/register', $datos + [
@@ -111,6 +112,7 @@ class FrameworkCompatibilityTest extends TestCase
         $usuario = User::where('email', $datos['email'])->sole();
         $this->assertAuthenticatedAs($usuario);
         $this->assertNull($usuario->tipo);
+        $this->assertFalse($usuario->es_administrador);
         $this->assertTrue(Hash::check('una frase ficticia larga', $usuario->password));
     }
 

@@ -61,6 +61,25 @@ class ActivityCapacityConcurrencyTest extends TestCase
         $this->assertSame(2, $actividad->participantes()->count());
     }
 
+    public function test_parallel_moderation_and_enrollment_preserve_capacity_and_audit(): void
+    {
+        $actividad = $this->crearActividad(1);
+        $admin = User::factory()->create();
+        $admin->forceFill(['es_administrador' => true])->save();
+        $usuario = User::factory()->create();
+
+        $this->ejecutarEnParalelo($actividad, ['ocultar', $admin->id], ['inscribir-visible', $usuario->id]);
+
+        $this->assertTrue($actividad->fresh()->oculta);
+        $this->assertLessThanOrEqual(1, $actividad->confirmados()->count());
+        $this->assertSame(0, $actividad->enEspera()->count());
+        $this->assertDatabaseHas('moderaciones_actividad', [
+            'actividad_id' => $actividad->id,
+            'administrador_id' => $admin->id,
+            'oculta' => true,
+        ]);
+    }
+
     private function ejecutarEnParalelo(Demandada $actividad, array ...$operaciones): void
     {
         $script = <<<'PHP'
@@ -82,10 +101,15 @@ class ActivityCapacityConcurrencyTest extends TestCase
 
             try {
                 match ($operacion) {
-                    'inscribir' => $gestion->inscribir($actividad, $usuario),
+                    'ocultar' => $gestion->moderarActividad($actividad, $usuario, true, 'datos_incorrectos'),
+                    'inscribir', 'inscribir-visible' => $gestion->inscribir($actividad, $usuario),
                     'retirar' => $gestion->retirar($actividad, $usuario, $usuario->id),
                     'reducir' => $gestion->actualizarActividad($actividad, ['aforo' => 1]),
                 };
+            } catch (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $error) {
+                if ($operacion !== 'inscribir-visible' || !$actividad->fresh()->oculta) {
+                    throw $error;
+                }
             } catch (\Illuminate\Validation\ValidationException $error) {
                 if ($operacion !== 'reducir' || !isset($error->errors()['aforo'])) {
                     throw $error;

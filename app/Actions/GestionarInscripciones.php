@@ -5,9 +5,11 @@ namespace App\Actions;
 use App\Enums\AvisoInscripcion;
 use App\Enums\EstadoInscripcion;
 use App\Models\Demandada;
+use App\Models\ModeracionActividad;
 use App\Models\User;
 use App\Notifications\EstadoInscripcionNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -18,6 +20,7 @@ final class GestionarInscripciones
     {
         return DB::transaction(function () use ($actividad, $usuario): EstadoInscripcion {
             $actual = $this->bloquear($actividad);
+            abort_if($actual->oculta, 404);
             $plazas = $this->promover($actual);
             $inscripcion = $actual->participantes()->where('id_users', $usuario->id)->lockForUpdate()->first();
 
@@ -68,6 +71,34 @@ final class GestionarInscripciones
         }, 3);
     }
 
+    public function moderarActividad(Demandada $actividad, User $administrador, bool $oculta, string $motivo): bool
+    {
+        return DB::transaction(function () use ($actividad, $administrador, $oculta, $motivo): bool {
+            $actor = User::query()->lockForUpdate()->findOrFail($administrador->getKey());
+            Gate::forUser($actor)->authorize('administrar');
+
+            $actual = $this->bloquear($actividad);
+            if ($actual->oculta === $oculta) {
+                return false;
+            }
+
+            $actual->oculta = $oculta;
+            $actual->save();
+            ModeracionActividad::create([
+                'administrador_id' => $actor->id,
+                'actividad_id' => $actual->id,
+                'oculta' => $oculta,
+                'motivo' => $motivo,
+            ]);
+
+            if (! $oculta) {
+                $this->promover($actual);
+            }
+
+            return true;
+        }, 3);
+    }
+
     private function bloquear(Demandada $actividad): Demandada
     {
         // Todas las escrituras de aforo e inscripciones adquieren primero el mismo bloqueo de fila.
@@ -81,11 +112,11 @@ final class GestionarInscripciones
 
     private function promover(Demandada $actividad): int
     {
-        if ($actividad->aforo === null) {
-            return PHP_INT_MAX;
+        if ($actividad->oculta) {
+            return 0;
         }
 
-        $plazas = $actividad->aforo - $this->ocupadas($actividad);
+        $plazas = $actividad->aforo === null ? PHP_INT_MAX : $actividad->aforo - $this->ocupadas($actividad);
         if ($plazas <= 0) {
             return 0;
         }

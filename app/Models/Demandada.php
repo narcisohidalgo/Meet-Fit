@@ -30,7 +30,7 @@ class Demandada extends Model
 
     protected $hidden = ['fecha'];
 
-    protected $casts = ['aforo' => 'integer'];
+    protected $casts = ['aforo' => 'integer', 'oculta' => 'boolean'];
 
     protected function dia(): Attribute
     {
