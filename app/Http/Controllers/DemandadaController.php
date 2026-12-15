@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\GestionarInscripciones;
+use App\Http\Requests\FiltrarActividadesRequest;
 use App\Http\Requests\GuardarActividadRequest;
 use App\Models\Actividad;
 use App\Models\Demandada;
@@ -36,27 +37,6 @@ class DemandadaController extends Controller
         return view('misactividades', [
             'misactividades' => $request->user()->demandadas()->with(['actividad', 'lugar'])->withCount(['confirmados', 'enEspera'])->get(),
         ]);
-    }
-
-    public function todasactividades(Request $request): View
-    {
-        return $this->listado($request);
-    }
-
-    public function filtro(Request $request): View
-    {
-        $filtros = $request->validate([
-            'dia' => ['nullable', 'date_format:Y-m-d,d-m-Y'],
-            'actividad_nombre' => ['nullable', 'integer'],
-            'provincia_nombre' => ['nullable', 'string'],
-        ]);
-
-        return $this->listado(
-            $request,
-            $filtros['dia'] ?? null,
-            (int) ($filtros['actividad_nombre'] ?? 0),
-            $filtros['provincia_nombre'] ?? null,
-        );
     }
 
     public function store(GuardarActividadRequest $request): RedirectResponse
@@ -111,14 +91,13 @@ class DemandadaController extends Controller
         ]);
     }
 
-    private function listado(
-        Request $request,
-        ?string $dia = null,
-        int $actividad = 0,
-        ?string $provincia = null,
-    ): View {
-        $actividades = $this->actividadesDisponibles->obtener($request->user(), $dia, $actividad, $provincia);
-        $lugaresMapa = $actividades->pluck('lugar')->filter()->unique('id')
+    public function todasactividades(FiltrarActividadesRequest $request): View
+    {
+        $filtros = $request->filtros();
+        $actividades = $this->actividadesDisponibles->obtener($request->user(), $filtros)
+            ->withPath(route('actividades.catalogo'))
+            ->appends($filtros);
+        $lugaresMapa = $actividades->getCollection()->pluck('lugar')->filter()->unique('id')
             ->map(function (Lugar $lugar): ?array {
                 $coordenadas = $lugar->coordenadasMapa();
 
@@ -128,8 +107,9 @@ class DemandadaController extends Controller
         return view('todasactividades', [
             'todasactividades' => $actividades,
             'lugaresMapa' => $lugaresMapa,
-            'actividades' => Actividad::all(),
-            'provincias' => Provincia::all(),
+            'actividades' => Actividad::orderBy('nombre')->get(['id', 'nombre']),
+            'provincias' => Provincia::orderBy('nombre')->distinct()->pluck('nombre'),
+            'filtros' => $filtros,
         ]);
     }
 }

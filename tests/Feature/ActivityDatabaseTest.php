@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\EstadoInscripcion;
 use App\Mail\UnirseActividad;
 use App\Models\Actividad;
 use App\Models\Demandada;
@@ -149,8 +150,10 @@ class ActivityDatabaseTest extends TestCase
         $actividad->participantes()->create(['id_users' => $usuario->id]);
         $this->actingAs($usuario)->withSession(['_token' => 'fixture-token']);
 
+        $catalogo = route('actividades.catalogo', ['q' => 'Pista', 'desde' => '2026-12-14', 'con_plazas' => '1']);
+
         DB::enableQueryLog();
-        $this->get('/todasactividades')->assertOk();
+        $this->get($catalogo)->assertOk();
         $consultas = count(DB::getQueryLog());
 
         foreach (range(1, 5) as $numero) {
@@ -159,7 +162,7 @@ class ActivityDatabaseTest extends TestCase
         }
 
         DB::flushQueryLog();
-        $this->get('/todasactividades')->assertOk();
+        $this->get($catalogo)->assertOk();
         $this->assertCount($consultas, DB::getQueryLog());
         DB::disableQueryLog();
     }
@@ -540,6 +543,120 @@ class ActivityDatabaseTest extends TestCase
             ->assertSee($actividad->actividad->nombre)
             ->assertSee('No hay lugares con coordenadas válidas')
             ->assertDontSee('data-cargar-mapa');
+    }
+
+    public function test_the_catalogue_combines_the_text_date_sport_province_and_capacity_filters(): void
+    {
+        $primera = $this->actividad('14-12-2026');
+        $primera->lugar->update(['nombre' => 'Ruta del Norte']);
+        $datos = $primera->only(['hora', 'id_users', 'id_actividad', 'id_lugar']);
+        $ultima = Demandada::create($datos + ['dia' => '2026-12-16', 'aforo' => 2]);
+        $llena = Demandada::create($datos + ['dia' => '2026-12-15', 'aforo' => 1]);
+        Demandada::create($datos + ['dia' => '2026-12-13']);
+        Demandada::create($datos + ['dia' => '2026-12-17']);
+        $otroDeporte = Actividad::create(['nombre' => 'Otro deporte', 'tipo' => 'Equipo']);
+        Demandada::create(['id_actividad' => $otroDeporte->id, 'dia' => '2026-12-15'] + $datos);
+        $otroLugar = $this->actividad('2026-12-15', '02000')->lugar;
+        $otroLugar->update(['nombre' => 'Ruta del Sur']);
+        $otroLugar->municipio->provincia->update(['nombre' => 'Otra provincia']);
+        Demandada::create(['id_lugar' => $otroLugar->id, 'dia' => '2026-12-15'] + $datos);
+
+        $usuario = User::factory()->create();
+        $llena->participantes()->create(['id_users' => $usuario->id]);
+        $ultima->participantes()->create(['id_users' => $usuario->id]);
+        $ultima->participantes()->create([
+            'id_users' => User::factory()->create()->id,
+            'estado' => EstadoInscripcion::EnEspera,
+        ]);
+
+        $this->get(route('actividades.catalogo', [
+            'q' => 'ruta del',
+            'desde' => '2026-12-14',
+            'hasta' => '2026-12-16',
+            'actividad_nombre' => $primera->id_actividad,
+            'provincia_nombre' => 'Provincia de prueba',
+            'con_plazas' => '1',
+        ]))->assertOk()
+            ->assertViewHas('todasactividades', fn ($pagina) => $pagina->modelKeys() === [$primera->id, $ultima->id])
+            ->assertViewHas('lugaresMapa', fn ($lugares) => $lugares->pluck('nombre')->all() === ['Ruta del Norte'])
+            ->assertSee('value="ruta del"', false)
+            ->assertSee('value="2026-12-14"', false);
+    }
+
+    public function test_the_catalogue_searches_public_names_and_treats_wildcards_as_literals(): void
+    {
+        $actividad = $this->actividad('2026-12-14');
+        $actividad->actividad->update(['nombre' => 'Carrera']);
+        $actividad->lugar->update(['nombre' => 'Pista 100%_A!']);
+        $actividad->lugar->municipio->update(['nombre' => 'Villaverde']);
+        $actividad->lugar->municipio->provincia->update(['nombre' => 'Sierra']);
+        $actividad->usuario->update(['name' => 'Usuario privado de prueba']);
+        $this->actividad('2026-12-14', '02000')->lugar->update(['nombre' => 'Pista 100xqA!']);
+
+        foreach (['carrera', '100%_A!', 'villaverde', 'sierra'] as $texto) {
+            $this->get(route('actividades.catalogo', ['q' => $texto]))->assertOk()
+                ->assertViewHas('todasactividades', fn ($pagina) => $pagina->modelKeys() === [$actividad->id]);
+        }
+
+        $this->get(route('actividades.catalogo', ['q' => 'Usuario privado de prueba']))->assertOk()
+            ->assertViewHas('todasactividades', fn ($pagina) => $pagina->isEmpty())
+            ->assertSee('No hay actividades que coincidan')
+            ->assertDontSee('data-cargar-mapa');
+    }
+
+    public function test_pagination_keeps_validated_filters_and_limits_rows_and_map_to_the_current_page(): void
+    {
+        $primera = $this->actividad('2026-12-14');
+        $datos = $primera->only(['hora', 'dia', 'id_users', 'id_actividad', 'id_lugar']);
+        $ids = [$primera->id];
+
+        for ($i = 1; $i < 20; $i++) {
+            $ids[] = Demandada::create($datos)->id;
+        }
+
+        $otroLugar = $this->actividad('2026-12-15', '02000')->lugar;
+        $otroLugar->update(['nombre' => 'Pista siguiente']);
+        $ultima = Demandada::create(['id_lugar' => $otroLugar->id] + $datos);
+
+        $filtros = ['q' => 'Pista', 'dia' => '14-12-2026', 'con_plazas' => '1'];
+        $consulta = route('actividades.catalogo', $filtros + ['ajeno' => 'omitido', '_token' => 'tmp']);
+        $respuesta = $this->get($consulta)->assertOk()
+            ->assertViewHas('todasactividades', fn ($pagina) => $pagina->modelKeys() === $ids && $pagina->hasMorePages())
+            ->assertViewHas('lugaresMapa', fn ($lugares) => $lugares->pluck('nombre')->all() === ['Pista'])
+            ->assertDontSee('Pista siguiente');
+
+        $siguiente = $respuesta->viewData('todasactividades')->nextPageUrl();
+        parse_str(parse_url($siguiente, PHP_URL_QUERY), $parametros);
+        $this->assertSame(['q' => 'Pista', 'dia' => '2026-12-14', 'con_plazas' => '1', 'page' => '2'], $parametros);
+        $respuesta->assertSee($siguiente);
+
+        $this->get($siguiente)->assertOk()
+            ->assertViewHas('todasactividades', fn ($pagina) => $pagina->modelKeys() === [$ultima->id] && ! $pagina->hasMorePages())
+            ->assertViewHas('lugaresMapa', fn ($lugares) => $lugares->pluck('nombre')->all() === ['Pista siguiente'])
+            ->assertSee('Anterior');
+
+        $this->get(route('actividades.catalogo', $filtros + ['page' => 3]))->assertOk()
+            ->assertSee('No hay actividades que coincidan')
+            ->assertSee('Volver a la primera página');
+    }
+
+    public function test_the_catalogue_rejects_invalid_filters_and_redirects_to_the_unfiltered_list(): void
+    {
+        $catalogo = route('actividades.catalogo');
+
+        $this->get(route('actividades.catalogo', [
+            'q' => ['texto'],
+            'dia' => '31-02-2026',
+            'desde' => '2026-12-16',
+            'hasta' => '2026-12-14',
+            'actividad_nombre' => '-1',
+            'provincia_nombre' => str_repeat('a', 192),
+            'con_plazas' => 'otro',
+            'page' => '0',
+        ]))->assertRedirect($catalogo)
+            ->assertSessionHasErrors(['q', 'dia', 'hasta', 'actividad_nombre', 'provincia_nombre', 'con_plazas', 'page']);
+
+        $this->get($catalogo)->assertOk()->assertSee('La fecha final debe ser igual o posterior a la inicial.');
     }
 
     private function actividad(string $dia, string $cp = '01000'): Demandada

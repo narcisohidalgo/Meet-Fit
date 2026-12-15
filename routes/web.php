@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'index');
 Route::view('/index', 'index');
 
-Route::get('/todasactividades', [DemandadaController::class, 'todasactividades']);
-Route::post('/filtro', [DemandadaController::class, 'filtro'])->name('filtro');
+Route::get('/todasactividades', [DemandadaController::class, 'todasactividades'])->name('actividades.catalogo');
+Route::post('/filtro', [DemandadaController::class, 'todasactividades'])->name('filtro');
 Route::get('/nueva', [ActividadController::class, 'nueva']);
 Route::get('/obtener-municipios/{id_provincia}', [ActividadController::class, 'obtenerMunicipios'])->whereNumber('id_provincia');
 Route::get('/obtener-lugares/{id_municipio}', [ActividadController::class, 'obtenerLugares'])->whereNumber('id_municipio');

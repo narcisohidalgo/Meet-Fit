@@ -2,16 +2,17 @@
 
 namespace App\Queries;
 
+use App\Enums\EstadoInscripcion;
 use App\Models\Demandada;
+use App\Models\Participante;
 use App\Models\User;
-use App\Support\FechaActividad;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\Paginator;
 
 final class ActividadesDisponibles
 {
-    /** @return Collection<int, Demandada> */
-    public function obtener(?User $usuario, ?string $dia, int $actividad, ?string $provincia): Collection
+    /** @return Paginator<int, Demandada> */
+    public function obtener(?User $usuario, array $filtros): Paginator
     {
         $consulta = Demandada::with(['actividad', 'lugar.municipio.provincia'])->withCount('confirmados');
 
@@ -22,21 +23,42 @@ final class ActividadesDisponibles
             ]);
         }
 
-        $fecha = FechaActividad::normalizar($dia);
-
-        if ($fecha !== null) {
-            $consulta->where('fecha', $fecha);
+        foreach (['dia' => '=', 'desde' => '>=', 'hasta' => '<='] as $campo => $operador) {
+            if (isset($filtros[$campo])) {
+                $consulta->where('fecha', $operador, $filtros[$campo]);
+            }
         }
 
-        if ($actividad !== 0) {
-            $consulta->where('id_actividad', $actividad);
+        if (isset($filtros['actividad_nombre'])) {
+            $consulta->where('id_actividad', $filtros['actividad_nombre']);
         }
 
-        if ($provincia !== null && $provincia !== '') {
-            $consulta->whereHas('lugar.municipio.provincia', fn (Builder $lugares) => $lugares->where('nombre', $provincia)
-            );
+        if (isset($filtros['provincia_nombre'])) {
+            $consulta->whereHas('lugar.municipio.provincia', fn (Builder $provincias) => $provincias->where('nombre', $filtros['provincia_nombre']));
         }
 
-        return $consulta->orderBy('id')->get();
+        if (isset($filtros['q'])) {
+            $patron = '%'.strtr($filtros['q'], ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
+            $nombreContiene = fn (Builder $nombres) => $nombres->whereRaw("nombre LIKE ? ESCAPE '!'", [$patron]);
+
+            $consulta->where(fn (Builder $publicas) => $publicas
+                ->whereHas('actividad', $nombreContiene)
+                ->orWhereHas('lugar', $nombreContiene)
+                ->orWhereHas('lugar.municipio', $nombreContiene)
+                ->orWhereHas('lugar.municipio.provincia', $nombreContiene));
+        }
+
+        if (isset($filtros['con_plazas'])) {
+            $confirmados = Participante::query()
+                ->selectRaw('count(*)')
+                ->whereColumn('id_actdemandada', 'actdemandada.id')
+                ->where('estado', EstadoInscripcion::Confirmada);
+
+            $consulta->where(fn (Builder $disponibles) => $disponibles
+                ->whereNull('aforo')
+                ->orWhere('aforo', '>', $confirmados));
+        }
+
+        return $consulta->orderBy('id')->simplePaginate(20);
     }
 }

@@ -93,6 +93,12 @@
 - **Privacidad y proveedor.** Las teselas estándar de OpenStreetMap se solicitan por HTTPS al pulsar Cargar mapa, con atribución visible, Referer de origen y caché del navegador. La ubicación se pide solo para calcular localmente el lugar más cercano, sin guardar o enviar las coordenadas del dispositivo ni mover la vista del mapa. La configuración admite otro proveedor. [Política y validación del mapa](docs/mapa.md).
 - **Evidencias.** Pasaron 38 pruebas y 303 aserciones, Pint y la compilación Vite. La auditoría npm no encontró vulnerabilidades. En Chrome se verificaron móvil y escritorio, permisos de ubicación concedido, denegado e indisponible, atribución, Referer y ausencia de peticiones cartográficas previas al consentimiento. Las teselas se interceptaron durante el ensayo.
 
+## Fase 11 · Buscador y filtros avanzados
+
+- **Catálogo.** Búsqueda por texto literal en deporte, lugar, municipio y provincia, combinable con el deporte, la provincia, el día, un intervalo de fechas y las plazas libres. Los filtros viajan en la URL y se conservan al navegar. Cada página muestra hasta 20 actividades en orden de alta y el mapa muestra sus lugares. La ruta anterior de filtros sigue operativa.
+- **Consultas.** Los filtros se aplican en SQL antes de paginar. La carga anticipada evita consultas por fila y la paginación prescinde del recuento global. La disponibilidad contempla el aforo ilimitado y cuenta solo las inscripciones confirmadas. El plan de MySQL usó los índices existentes para relacionar lugares y consultar inscripciones. No se modificaron el esquema ni las dependencias.
+- **Evidencias.** Pasaron 42 pruebas y 345 aserciones, Pint, Vite y la caché de rutas. Con MySQL aislado se comprobaron dos páginas y una página vacía, la búsqueda sin acentos y el aforo. Chrome validó el formulario, el cambio de página y el estado vacío en móvil y escritorio.
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
@@ -100,4 +106,4 @@
 
 ## Siguiente paso
 
-La fase 10 queda cerrada en la rama `feature/modernization`. El siguiente paso del roadmap es la fase 11, **Buscador y filtros avanzados**.
+La fase 11 queda cerrada en la rama `feature/modernization`. La fase 12, Notificaciones y correo electrónico, sigue pendiente.
