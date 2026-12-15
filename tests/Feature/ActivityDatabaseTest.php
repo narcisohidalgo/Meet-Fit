@@ -511,11 +511,42 @@ class ActivityDatabaseTest extends TestCase
         $this->post(route('actividades.guardar'), $datos + ['aforo' => 0])->assertSessionHasErrors('aforo');
     }
 
-    private function actividad(string $dia): Demandada
+    public function test_the_map_only_contains_distinct_valid_locations_from_the_listed_activities(): void
+    {
+        $primera = $this->actividad('2026-12-15');
+        $primera->lugar->update(['nombre' => 'Pista Norte', 'latitud' => '37.89', 'longitud' => '-4.77']);
+        Demandada::create($primera->only(['dia', 'hora', 'id_users', 'id_actividad', 'id_lugar']));
+        $invalida = $this->actividad('2026-12-15', '02000');
+        $invalida->lugar->update(['latitud' => '91', 'longitud' => 'texto']);
+        $otra = $this->actividad('2026-12-16', '03000');
+        $otra->lugar->update(['nombre' => 'Pista Sur', 'latitud' => '-33.4', 'longitud' => '-70.6']);
+
+        $this->get('/todasactividades')->assertOk()->assertViewHas('lugaresMapa', fn ($lugares) => $lugares->all() === [
+            ['lat' => 37.89, 'lng' => -4.77, 'nombre' => 'Pista Norte'],
+            ['lat' => -33.4, 'lng' => -70.6, 'nombre' => 'Pista Sur'],
+        ]);
+
+        $this->withSession(['_token' => 'fixture-token'])
+            ->post(route('filtro'), ['_token' => 'fixture-token', 'dia' => '2026-12-15'])
+            ->assertOk()->assertViewHas('lugaresMapa', fn ($lugares) => $lugares->pluck('nombre')->all() === ['Pista Norte']);
+    }
+
+    public function test_the_catalogue_remains_available_when_coordinates_are_missing(): void
+    {
+        $actividad = $this->actividad('2026-12-15');
+        $actividad->lugar->update(['latitud' => '', 'longitud' => '']);
+
+        $this->get('/todasactividades')->assertOk()
+            ->assertSee($actividad->actividad->nombre)
+            ->assertSee('No hay lugares con coordenadas válidas')
+            ->assertDontSee('data-cargar-mapa');
+    }
+
+    private function actividad(string $dia, string $cp = '01000'): Demandada
     {
         $usuario = User::factory()->create();
         $provincia = Provincia::create(['nombre' => 'Provincia de prueba']);
-        $municipio = Municipio::create(['nombre' => 'Municipio', 'cp' => '01000', 'id_provincia' => $provincia->id]);
+        $municipio = Municipio::create(['nombre' => 'Municipio', 'cp' => $cp, 'id_provincia' => $provincia->id]);
         $lugar = Lugar::create([
             'nombre' => 'Pista', 'latitud' => '0', 'longitud' => '0', 'tipo' => 'Pista', 'id_municipio' => $municipio->id,
         ]);

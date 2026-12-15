@@ -2,11 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Models\Lugar;
 use App\Models\Municipio;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Lugar>
+ * @extends Factory<Lugar>
  */
 class LugarFactory extends Factory
 {
@@ -19,10 +20,10 @@ class LugarFactory extends Factory
     {
         return [
             'nombre' => fake()->name(),
-            'latitud'=> '-4.7727500',
-            'longitud'=> '37.8915500',
+            'latitud' => '37.8915500',
+            'longitud' => '-4.7727500',
             'tipo' => fake()->randomElement(['Pista', 'Polideportivo']),
-            'id_municipio' => fake()->randomElement(Municipio::all())['id']
+            'id_municipio' => fake()->randomElement(Municipio::all())['id'],
 
         ];
     }

@@ -87,6 +87,12 @@
 - **Integridad.** Inscribir, retirar, promocionar y ajustar el aforo se serializan sobre la fila de la actividad en MySQL. La espera se promociona por orden de alta y cada persona solo puede tener una inscripción por actividad. La confirmación por correo se emite tras confirmar la transacción. La matriz de permisos y la operación de la base están documentadas.
 - **Evidencias.** Pasaron 36 pruebas y 295 aserciones, incluidas las carreras MySQL por la última plaza, entre alta y baja y entre alta y reducción. La migración preservó una inscripción histórica y la reversión se bloqueó al detectar una cola pendiente. Pasaron Pint, Vite y la caché de rutas. Chrome verificó la entrada en espera, la baja por el organizador y la promoción visible.
 
+## Fase 10 · Geolocalización y mapas
+
+- **Mapa.** Leaflet 1.9.4 se carga mediante Vite y muestra lugares distintos con coordenadas válidas del catálogo que se está consultando. El listado sigue disponible para lugares sin coordenadas utilizables. Se corrigió el orden latitud y longitud en los datos de demostración que genera la factoría.
+- **Privacidad y proveedor.** Las teselas estándar de OpenStreetMap se solicitan por HTTPS al pulsar Cargar mapa, con atribución visible, Referer de origen y caché del navegador. La ubicación se pide solo para calcular localmente el lugar más cercano, sin guardar o enviar las coordenadas del dispositivo ni mover la vista del mapa. La configuración admite otro proveedor. [Política y validación del mapa](docs/mapa.md).
+- **Evidencias.** Pasaron 38 pruebas y 303 aserciones, Pint y la compilación Vite. La auditoría npm no encontró vulnerabilidades. En Chrome se verificaron móvil y escritorio, permisos de ubicación concedido, denegado e indisponible, atribución, Referer y ausencia de peticiones cartográficas previas al consentimiento. Las teselas se interceptaron durante el ensayo.
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
@@ -94,4 +100,4 @@
 
 ## Siguiente paso
 
-La fase 9 queda cerrada en la rama `feature/modernization`. El siguiente paso del roadmap es la fase 10, **Geolocalización y mapas**.
+La fase 10 queda cerrada en la rama `feature/modernization`. El siguiente paso del roadmap es la fase 11, **Buscador y filtros avanzados**.

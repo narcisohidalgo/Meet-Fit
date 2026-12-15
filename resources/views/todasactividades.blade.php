@@ -59,6 +59,9 @@
 </form>
 
 
+@include('includes.mapa_actividades')
+
+<div class="table-responsive">
 <table class="styled-table">
     <thead>
         <tr>
@@ -113,6 +116,7 @@
         @endforeach
     @endisset
 </table>
+</div>
 
 @auth
     @include('includes.modal_participantes')

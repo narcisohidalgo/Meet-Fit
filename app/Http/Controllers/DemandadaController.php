@@ -117,8 +117,17 @@ class DemandadaController extends Controller
         int $actividad = 0,
         ?string $provincia = null,
     ): View {
+        $actividades = $this->actividadesDisponibles->obtener($request->user(), $dia, $actividad, $provincia);
+        $lugaresMapa = $actividades->pluck('lugar')->filter()->unique('id')
+            ->map(function (Lugar $lugar): ?array {
+                $coordenadas = $lugar->coordenadasMapa();
+
+                return $coordenadas === null ? null : $coordenadas + ['nombre' => $lugar->nombre];
+            })->filter()->values();
+
         return view('todasactividades', [
-            'todasactividades' => $this->actividadesDisponibles->obtener($request->user(), $dia, $actividad, $provincia),
+            'todasactividades' => $actividades,
+            'lugaresMapa' => $lugaresMapa,
             'actividades' => Actividad::all(),
             'provincias' => Provincia::all(),
         ]);
