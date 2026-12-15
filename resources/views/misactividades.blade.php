@@ -42,9 +42,10 @@
             <td>{{ $actividad->dia }}</td>
             <td>{{ $actividad->actividad->nombre }}</td>
             <td>{{ $actividad->lugar->nombre }}</td>
-            <td><button class="btn btn-primary" type="button" data-participantes-url="{{ route('participantes.json', ['id' => $actividad->id]) }}">Ver</button></td>
+            <td>{{ $actividad->confirmados_count }}{{ $actividad->aforo !== null ? ' / '.$actividad->aforo : ' confirmadas' }} · {{ $actividad->en_espera_count }} en espera</td>
             <td>
                 <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-primary btn-md" href="{{ route('actividades.participantes', $actividad) }}">Gestionar participantes</a>
                     <a class="btn btn-outline-primary btn-md" href="{{ route('actividades.editar', $actividad) }}">Editar</a>
                     <form method="POST" action="{{ route('eliminar', ['id' => $actividad->id]) }}">
                         @csrf
@@ -59,5 +60,4 @@
     @endisset
 </table>
 
-@include('includes.modal_participantes')
 @include('includes.footer')

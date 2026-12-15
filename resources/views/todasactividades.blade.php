@@ -67,7 +67,9 @@
             <th>Actividad</th>
             <th>Provincia</th>
             <th>Lugar</th>      
+            <th>Plazas</th>
             <th>Participantes</th>
+            <th>Inscripción</th>
         </tr>
     </thead>
 
@@ -80,6 +82,7 @@
             <td>{{ $actividad->actividad->nombre }}</td>
             <td>{{ $actividad->lugar->municipio->provincia->nombre }}</td>
             <td>{{ $actividad->lugar->nombre }}</td>
+            <td>{{ $actividad->aforo === null ? 'Sin límite' : max(0, $actividad->aforo - $actividad->confirmados_count).' de '.$actividad->aforo }}</td>
          
 
             <td>
@@ -89,15 +92,17 @@
             </td>
 
             @if (Auth::check())
-                @if ($actividad->unido == false)
+                @if ($actividad->unido)
+                    <td><span class="badge text-bg-success">Inscripción confirmada</span></td>
+                @elseif ($actividad->en_espera)
+                    <td><a href="{{ route('usuario.actividades') }}">En lista de espera</a></td>
+                @else
                     <td>
                         <form method="POST" action="{{ route('unirse', ['id' => $actividad->id]) }}">
                             @csrf
-                            <button class="btn btn-secondary btn-md" type="submit">Unirse</button>
+                            <button class="btn btn-secondary btn-md" type="submit">{{ $actividad->aforo !== null && $actividad->confirmados_count >= $actividad->aforo ? 'Entrar en lista de espera' : 'Unirse' }}</button>
                         </form>
                     </td>
-                @else
-                    <td><a class="btn btn-success">Unido</a></td>
                 @endif
             @else
                 <td><a class="btn btn-secondary btn-md" href="register">Unirse</a></td>

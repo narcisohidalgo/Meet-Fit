@@ -12,6 +12,7 @@ class ParticipanteSeeder extends Seeder
     {
         $pares = DB::table('actdemandada')
             ->crossJoin('users')
+            ->whereNull('actdemandada.aforo')
             ->select('actdemandada.id as id_actdemandada', 'users.id as id_users')
             ->inRandomOrder()
             ->limit(20)

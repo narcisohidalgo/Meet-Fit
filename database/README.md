@@ -34,3 +34,19 @@ El entorno de referencia usa MySQL 8.4 LTS con InnoDB y la intercalación `utf8m
   Comprueba el esquema, el estado de migraciones y los datos restaurados con la versión anterior de la aplicación antes de cambiar la conexión. Conserva la base afectada mientras se valida la recuperación y concilia cualquier escritura posterior al respaldo.
 
 - Usa `php artisan migrate --seed` únicamente para una base de demostración vacía. La actualización de una base con datos usa `php artisan migrate`.
+
+## Aforo y listas de espera
+
+Las actividades existentes conservan aforo sin límite y sus inscripciones pasan a confirmadas. Las nuevas comienzan con 20 plazas si no se indica otro aforo. El organizador puede fijar o aumentar el límite. Se rechazan reducciones por debajo del número de plazas confirmadas.
+
+Todas las operaciones de inscripción, baja y modificación de aforo pasan por la acción `GestionarInscripciones`. En MySQL, la transacción bloquea primero la fila de la actividad. El servicio cuenta las confirmadas y, al liberar plazas o elevar el aforo, promociona por orden de alta. Las restricciones existentes mantienen una fila de inscripción por persona y actividad. Las confirmaciones se envían tras confirmar la transacción.
+
+Usa la acción de la aplicación para las importaciones que afecten a actividades con aforo. La reversión se detiene si quedan inscripciones en espera. Conserva un respaldo y resuelve esas inscripciones antes de quitar la columna de estado. La reversión también elimina los límites configurados.
+
+Para verificar carreras reales en MySQL, configura una base desechable cuyo nombre empiece por `meetfit_test_`, aplica las migraciones y ejecuta lo siguiente dentro del contenedor PHP.
+
+```sh
+MEETFIT_TEST_CONCURRENCIA=1 php artisan test --filter=ActivityCapacityConcurrencyTest
+```
+
+La prueba deja los datos ficticios en esa base desechable y usa conexiones independientes para competir por las plazas.

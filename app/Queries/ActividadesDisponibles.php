@@ -13,11 +13,12 @@ final class ActividadesDisponibles
     /** @return Collection<int, Demandada> */
     public function obtener(?User $usuario, ?string $dia, int $actividad, ?string $provincia): Collection
     {
-        $consulta = Demandada::with(['actividad', 'lugar.municipio.provincia']);
+        $consulta = Demandada::with(['actividad', 'lugar.municipio.provincia'])->withCount('confirmados');
 
         if ($usuario !== null) {
             $consulta->withExists([
-                'participantes as unido' => fn (Builder $inscripciones) => $inscripciones->where('id_users', $usuario->id),
+                'confirmados as unido' => fn (Builder $inscripciones) => $inscripciones->where('id_users', $usuario->id),
+                'enEspera as en_espera' => fn (Builder $inscripciones) => $inscripciones->where('id_users', $usuario->id),
             ]);
         }
 

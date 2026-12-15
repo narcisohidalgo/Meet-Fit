@@ -8,7 +8,9 @@
 | Formulario de alta, actividades propias e inscripciones del usuario | Sesión web. Las consultas personales se limitan a la cuenta actual. |
 | Crear actividad e inscribirse | Sesión web, POST y protección CSRF. La inscripción es idempotente. |
 | Editar o eliminar una actividad | Sesión web del propietario. Las escrituras usan PATCH o DELETE con protección CSRF. |
-| Nombres de participantes en HTML y JSON | Organizador o participante inscrito. El recurso queda fuera del alcance de otros usuarios. |
+| Nombres de participantes confirmados en HTML y JSON | Organizador o participante confirmado. |
+| Ver la lista de espera y retirar inscripciones de otras personas | Solo el organizador. La retirada usa DELETE y protección CSRF. |
+| Consultar o cancelar la inscripción propia | Sesión web del titular. La cancelación usa DELETE y protección CSRF. |
 | Consultar y modificar el perfil | Sesión de la cuenta actual. La modificación exige la contraseña actual y protección CSRF. |
 | Consultar `/api/user` | Token Bearer de Sanctum vigente. La respuesta contiene solo los campos previstos de la cuenta del token. |
 

@@ -428,6 +428,89 @@ class ActivityDatabaseTest extends TestCase
         $this->assertSame('2026-12-14', $actividad->fresh()->dia);
     }
 
+    public function test_a_full_activity_queues_and_promotes_registrations_in_order(): void
+    {
+        Mail::fake();
+        $actividad = $this->actividad('2026-12-14');
+        $actividad->update(['aforo' => 1]);
+        [$primero, $segundo, $tercero] = User::factory(3)->create()->all();
+        $join = route('unirse', ['id' => $actividad->id]);
+        $cancelar = route('inscripciones.cancelar', $actividad);
+        $token = ['_token' => 'fixture-token'];
+
+        $this->withSession($token)->actingAs($primero)->post($join, $token)->assertRedirect('/todasactividades');
+        $this->actingAs($segundo)->post($join, $token)->assertSessionHas('success', 'Aforo completo. Estás en la lista de espera.');
+        $this->post($join, $token)->assertRedirect('/todasactividades');
+        $this->actingAs($tercero)->post($join, $token)->assertRedirect('/todasactividades');
+        $this->get(route('usuario.actividades'))->assertOk()->assertSee('En lista de espera');
+        $this->getJson(route('participantes.json', ['id' => $actividad->id]))->assertNotFound();
+
+        $this->assertSame([$primero->id], $actividad->confirmados()->pluck('id_users')->all());
+        $this->assertSame([$segundo->id, $tercero->id], $actividad->enEspera()->orderBy('id')->pluck('id_users')->all());
+        Mail::assertSentCount(1);
+
+        $this->actingAs($primero)->delete($cancelar, $token)->assertRedirect(route('usuario.actividades'));
+        $this->delete($cancelar, $token)->assertRedirect(route('usuario.actividades'));
+        $this->assertSame([$segundo->id], $actividad->confirmados()->pluck('id_users')->all());
+        $this->assertSame([$tercero->id], $actividad->enEspera()->pluck('id_users')->all());
+        Mail::assertSentCount(2);
+
+        $this->actingAs($tercero)->delete($cancelar, $token)->assertRedirect(route('usuario.actividades'));
+        $this->assertSame([$segundo->id], $actividad->confirmados()->pluck('id_users')->all());
+        $this->assertSame(0, $actividad->enEspera()->count());
+        Mail::assertSentCount(2);
+    }
+
+    public function test_only_the_organizer_manages_participants_and_a_removal_promotes_the_first_waiter(): void
+    {
+        Mail::fake();
+        $actividad = $this->actividad('2026-12-14');
+        $actividad->update(['aforo' => 1]);
+        [$confirmado, $pendiente] = User::factory(2)->create()->all();
+        $gestionar = route('actividades.participantes', $actividad);
+        $retirar = route('actividades.participantes.retirar', ['id' => $actividad->id, 'usuarioId' => $confirmado->id]);
+        $join = route('unirse', ['id' => $actividad->id]);
+        $token = ['_token' => 'fixture-token'];
+
+        $this->withSession($token)->actingAs($confirmado)->post($join, $token);
+        $this->actingAs($pendiente)->post($join, $token);
+        $this->get($gestionar)->assertNotFound();
+        $this->delete($retirar, $token)->assertNotFound();
+
+        $this->actingAs($actividad->usuario)->get($gestionar)
+            ->assertOk()->assertSee($confirmado->name)->assertSee($pendiente->name)->assertDontSee($pendiente->email);
+        $this->delete($retirar, $token)->assertRedirect($gestionar);
+        $this->assertSame([$pendiente->id], $actividad->confirmados()->pluck('id_users')->all());
+        $this->assertSame(0, $actividad->enEspera()->count());
+    }
+
+    public function test_capacity_changes_promote_waiters_and_cannot_displace_confirmed_participants(): void
+    {
+        Mail::fake();
+        $actividad = $this->actividad('2026-12-14');
+        $actividad->update(['aforo' => 1]);
+        [$confirmado, $pendiente] = User::factory(2)->create()->all();
+        $token = ['_token' => 'fixture-token'];
+        $join = route('unirse', ['id' => $actividad->id]);
+        $update = route('actividades.actualizar', $actividad);
+        $datos = $token + [
+            'dia' => '2026-12-14', 'hora' => '10:00',
+            'actividad' => $actividad->id_actividad, 'lugar' => $actividad->id_lugar,
+        ];
+
+        $this->withSession($token)->actingAs($confirmado)->post($join, $token);
+        $this->actingAs($pendiente)->post($join, $token);
+        $this->actingAs($actividad->usuario)->patch($update, $datos + ['aforo' => 2])
+            ->assertRedirect(route('actividades.propias'))->assertSessionHasNoErrors();
+
+        $this->assertSame(2, $actividad->confirmados()->count());
+        $this->assertSame(0, $actividad->enEspera()->count());
+        $this->patch($update, $datos + ['aforo' => 1])->assertSessionHasErrors('aforo');
+        $this->assertSame(2, $actividad->fresh()->aforo);
+        $this->assertSame(2, $actividad->confirmados()->count());
+        $this->post(route('actividades.guardar'), $datos + ['aforo' => 0])->assertSessionHasErrors('aforo');
+    }
+
     private function actividad(string $dia): Demandada
     {
         $usuario = User::factory()->create();

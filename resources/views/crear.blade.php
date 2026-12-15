@@ -71,6 +71,15 @@
                 <label for="hora" class="form-label">Hora</label>
                 <input id="hora" name="hora" type="time" step="1" required value="{{ $seleccion['hora'] }}" class="form-control">
             </div>
+            <div class="col-md-6">
+                <label for="aforo" class="form-label">Aforo</label>
+                <input id="aforo" name="aforo" type="number" min="1" max="65535"
+                    value="{{ $seleccion['aforo'] }}" class="form-control"
+                    @if (!$actividadProgramada || $actividadProgramada->aforo !== null) required @endif>
+                @if ($actividadProgramada && $actividadProgramada->aforo === null)
+                    <p class="form-text">Deja el campo vacío para conservar el aforo sin límite.</p>
+                @endif
+            </div>
         </div>
         <p id="estado-ubicacion" class="text-danger" role="status"></p>
 

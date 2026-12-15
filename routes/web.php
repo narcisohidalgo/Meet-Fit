@@ -25,6 +25,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/misactividades', [DemandadaController::class, 'misactividades'])->name('actividades.propias');
     Route::delete('/eliminar/id={id}', [DemandadaController::class, 'eliminarActividad'])->whereNumber('id')->middleware('throttle:escritura-actividades')->name('eliminar');
     Route::post('/unirse/id={id}', [ParticipantesController::class, 'unirseActividad'])->whereNumber('id')->middleware('throttle:escritura-actividades')->name('unirse');
+    Route::delete('/actividades/{id}/inscripcion', [ParticipantesController::class, 'cancelar'])->whereNumber('id')->middleware('throttle:escritura-actividades')->name('inscripciones.cancelar');
+    Route::get('/actividades/{id}/participantes', [ParticipantesController::class, 'gestionar'])->whereNumber('id')->name('actividades.participantes');
+    Route::delete('/actividades/{id}/participantes/{usuarioId}', [ParticipantesController::class, 'retirarParticipante'])->whereNumber(['id', 'usuarioId'])->middleware('throttle:escritura-actividades')->name('actividades.participantes.retirar');
     Route::get('/nombreParticipantes/id={id}', [ParticipantesController::class, 'nombreParticipantes'])->whereNumber('id');
     Route::get('/obtener-participantes/{id}', [ParticipantesController::class, 'obtenerParticipantes'])->whereNumber('id')->name('participantes.json');
     Route::get('/actividades_usuario', [ParticipantesController::class, 'mostrarActividadesUsuario'])->name('usuario.actividades');

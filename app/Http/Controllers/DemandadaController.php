@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\GestionarInscripciones;
 use App\Http\Requests\GuardarActividadRequest;
 use App\Models\Actividad;
 use App\Models\Demandada;
@@ -33,7 +34,7 @@ class DemandadaController extends Controller
     public function misactividades(Request $request): View
     {
         return view('misactividades', [
-            'misactividades' => $request->user()->demandadas()->with(['actividad', 'lugar'])->get(),
+            'misactividades' => $request->user()->demandadas()->with(['actividad', 'lugar'])->withCount(['confirmados', 'enEspera'])->get(),
         ]);
     }
 
@@ -60,14 +61,14 @@ class DemandadaController extends Controller
 
     public function store(GuardarActividadRequest $request): RedirectResponse
     {
-        $request->user()->demandadas()->create($request->datosActividad());
+        $request->user()->demandadas()->create($request->datosActividad() + ['aforo' => Demandada::AFORO_INICIAL]);
 
         return redirect('/misactividades')->with('success', 'Actividad creada correctamente');
     }
 
-    public function actualizar(GuardarActividadRequest $request, Demandada $actividadProgramada): RedirectResponse
+    public function actualizar(GuardarActividadRequest $request, Demandada $actividadProgramada, GestionarInscripciones $inscripciones): RedirectResponse
     {
-        $actividadProgramada->update($request->datosActividad());
+        $inscripciones->actualizarActividad($actividadProgramada, $request->datosActividad());
 
         return redirect()->route('actividades.propias')->with('success', 'Actividad actualizada correctamente');
     }
@@ -90,6 +91,7 @@ class DemandadaController extends Controller
         $municipioId = (int) filter_var($seleccion('municipio', $lugar?->id_municipio), FILTER_VALIDATE_INT);
         $dia = $seleccion('dia', $actividadProgramada?->fecha);
         $hora = $seleccion('hora', $actividadProgramada?->hora);
+        $aforo = $seleccion('aforo', $actividadProgramada === null ? Demandada::AFORO_INICIAL : $actividadProgramada->aforo);
 
         return view('crear', [
             'actividadProgramada' => $actividadProgramada,
@@ -104,6 +106,7 @@ class DemandadaController extends Controller
                 'lugar' => $lugarId,
                 'dia' => is_string($dia) ? FechaActividad::normalizar($dia) : null,
                 'hora' => is_string($hora) ? $hora : '',
+                'aforo' => is_scalar($aforo) ? $aforo : '',
             ],
         ]);
     }

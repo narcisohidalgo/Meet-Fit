@@ -33,6 +33,7 @@ class GuardarActividadRequest extends FormRequest
             'provincia' => ['nullable', 'integer', 'exists:provincia,id'],
             'municipio' => ['nullable', 'integer', 'exists:municipio,id'],
             'lugar' => ['required', 'integer', 'exists:lugar,id'],
+            'aforo' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:65535'],
             'id_users' => ['prohibited'],
         ];
     }
@@ -65,6 +66,6 @@ class GuardarActividadRequest extends FormRequest
             'hora' => $datos['hora'],
             'id_actividad' => $datos['actividad'],
             'id_lugar' => $datos['lugar'],
-        ];
+        ] + (isset($datos['aforo']) ? ['aforo' => (int) $datos['aforo']] : []);
     }
 }

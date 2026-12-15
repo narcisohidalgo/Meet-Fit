@@ -81,6 +81,12 @@
 - **Validación.** Las escrituras requieren una fecha de calendario válida, una hora y referencias existentes. Provincia y municipio se seleccionan en el formulario y se comprueba su coherencia con el lugar cuando se envían. Se conservan los dos formatos históricos de fecha admitidos por el servidor.
 - **Evidencias.** Pasaron 31 pruebas y 218 aserciones, incluido el rechazo de edición para invitados y otras cuentas, la validación del horario y la ubicación, y la preservación de inscripciones. Pint y la compilación Vite pasaron. Chrome verificó los selectores de ubicación, la creación y la edición con MySQL aislado.
 
+## Fase 9 · Participantes, aforo y listas de espera
+
+- **Flujo.** Las actividades nuevas tienen un aforo inicial de 20 plazas si no se indica otro. Las anteriores conservan sus inscripciones confirmadas y su aforo sin límite. La persona inscrita puede cancelar su plaza o su espera. El organizador puede revisar estados, retirar inscripciones y ajustar el aforo. Se rechazan reducciones por debajo del número de plazas confirmadas.
+- **Integridad.** Inscribir, retirar, promocionar y ajustar el aforo se serializan sobre la fila de la actividad en MySQL. La espera se promociona por orden de alta y cada persona solo puede tener una inscripción por actividad. La confirmación por correo se emite tras confirmar la transacción. La matriz de permisos y la operación de la base están documentadas.
+- **Evidencias.** Pasaron 36 pruebas y 295 aserciones, incluidas las carreras MySQL por la última plaza, entre alta y baja y entre alta y reducción. La migración preservó una inscripción histórica y la reversión se bloqueó al detectar una cola pendiente. Pasaron Pint, Vite y la caché de rutas. Chrome verificó la entrada en espera, la baja por el organizador y la promoción visible.
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
@@ -88,4 +94,4 @@
 
 ## Siguiente paso
 
-La fase 8 queda cerrada en la rama `feature/modernization`. El siguiente paso del roadmap es la fase 9, **Participantes, aforo y listas de espera**.
+La fase 9 queda cerrada en la rama `feature/modernization`. El siguiente paso del roadmap es la fase 10, **Geolocalización y mapas**.
