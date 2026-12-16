@@ -42,6 +42,30 @@ class ActivityDatabaseTest extends TestCase
         return $app;
     }
 
+    public function test_personal_lists_paginate_the_current_accounts_records(): void
+    {
+        $primera = $this->actividad('2026-12-14');
+        $titular = User::findOrFail($primera->id_users);
+        $otra = $this->actividad('2026-12-15', '01001');
+        $otra->participantes()->create(['id_users' => $otra->id_users]);
+        $primera->participantes()->create(['id_users' => $titular->id]);
+
+        for ($i = 0; $i < 20; $i++) {
+            $ultima = $primera->replicate();
+            $ultima->save();
+            $ultima->participantes()->create(['id_users' => $titular->id]);
+        }
+
+        $this->actingAs($titular);
+        foreach (['/misactividades' => 'misactividades', '/actividades_usuario' => 'actividades'] as $ruta => $variable) {
+            $this->get($ruta)->assertOk()->assertSee('Siguiente')
+                ->assertViewHas($variable, fn ($pagina) => $pagina->count() === 20);
+            $this->get($ruta.'?page=2')->assertOk()->assertSee('Anterior')
+                ->assertViewHas($variable, fn ($pagina) => $pagina->count() === 1
+                    && (int) ($pagina->first()->id_actdemandada ?? $pagina->first()->id) === $ultima->id);
+        }
+    }
+
     public function test_the_date_filter_finds_both_historical_formats_and_keeps_the_original_text(): void
     {
         $fixture = $this->actividad('14-12-2026');

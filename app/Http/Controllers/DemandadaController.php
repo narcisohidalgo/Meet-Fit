@@ -35,7 +35,7 @@ class DemandadaController extends Controller
     public function misactividades(Request $request): View
     {
         return view('misactividades', [
-            'misactividades' => $request->user()->demandadas()->with(['actividad', 'lugar'])->withCount(['confirmados', 'enEspera'])->get(),
+            'misactividades' => $request->user()->demandadas()->with(['actividad', 'lugar'])->withCount(['confirmados', 'enEspera'])->orderBy('id')->simplePaginate(20),
         ]);
     }
 

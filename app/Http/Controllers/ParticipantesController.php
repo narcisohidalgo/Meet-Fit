@@ -20,7 +20,7 @@ class ParticipantesController extends Controller
 
         return view('actividades_usuario', [
             'usuario' => $usuario,
-            'actividades' => $usuario->participantes()->with(['demandada.actividad', 'demandada.lugar'])->get(),
+            'actividades' => $usuario->participantes()->with(['demandada.actividad', 'demandada.lugar'])->orderBy('id')->simplePaginate(20),
         ]);
     }
 

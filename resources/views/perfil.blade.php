@@ -23,7 +23,7 @@
 
                         <div class="mb-3">
                             <label for="nombre" class="form-label">Nombre</label>
-                            <input type="text" id="nombre" name="nombre" value="{{ old('nombre', $usuario->name) }}"
+                            <input type="text" id="nombre" name="nombre" value="{{ is_string($valor = old('nombre', $usuario->name)) ? $valor : '' }}"
                                 required maxlength="191" autocomplete="given-name"
                                 class="form-control @error('nombre') is-invalid @enderror"
                                 @error('nombre') aria-invalid="true" aria-describedby="nombre-error" @enderror>
@@ -34,7 +34,7 @@
 
                         <div class="mb-3">
                             <label for="apellidos" class="form-label">Apellidos (opcional)</label>
-                            <input type="text" id="apellidos" name="apellidos" value="{{ old('apellidos', $usuario->apellidos) }}"
+                            <input type="text" id="apellidos" name="apellidos" value="{{ is_string($valor = old('apellidos', $usuario->apellidos)) ? $valor : '' }}"
                                 maxlength="191" autocomplete="family-name"
                                 class="form-control @error('apellidos') is-invalid @enderror"
                                 @error('apellidos') aria-invalid="true" aria-describedby="apellidos-error" @enderror>

@@ -16,7 +16,7 @@
                             <label for="name" class="col-md-4 col-form-label text-md-end">{{ __('Nombre') }}</label>
 
                             <div class="col-md-6">
-                                <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}" required autocomplete="name" @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
+                                <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ is_string($valor = old('name')) ? $valor : '' }}" required autocomplete="name" @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
 
                                 @error('name')
                                     <span class="invalid-feedback" role="alert" id="name-error">
@@ -30,7 +30,7 @@
                             <label for="email" class="col-md-4 col-form-label text-md-end">{{ __('Dirección de correo electrónico') }}</label>
 
                             <div class="col-md-6">
-                                <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autocomplete="email" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+                                <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ is_string($valor = old('email')) ? $valor : '' }}" required autocomplete="email" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
 
                                 @error('email')
                                     <span class="invalid-feedback" role="alert" id="email-error">

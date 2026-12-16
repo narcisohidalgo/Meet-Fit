@@ -26,4 +26,4 @@ Copia el valor una sola vez en el cuadro Authorize de Swagger UI. La caducidad m
 $cuenta->tokens()->where('name', 'swagger-local')->delete();
 ```
 
-Las operaciones documentadas conservan el límite general de 60 solicitudes por minuto. Los errores JSON usan message y, si falla la validación, errors por campo. Una identidad sin token válido recibe 401. Un token válido sin el permiso requerido recibe 403. La actualización de una actividad ajena responde 404. La ruta anterior /api/user se conserva para los clientes existentes. La API v1 funciona con Bearer y conserva la política CORS cerrada.
+Las operaciones documentadas conservan el límite general de 60 solicitudes por minuto. Los errores JSON usan message y, si falla la validación, errors por campo. Una identidad sin token válido recibe 401. Un token válido sin el permiso requerido recibe 403. La actualización de una actividad ajena responde 404. La ruta anterior /api/user conserva su formato y requiere también perfil:leer. La API v1 funciona con Bearer y conserva la política CORS cerrada.

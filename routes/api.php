@@ -2,8 +2,9 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Laravel\Sanctum\Http\Middleware\CheckAbilities;
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+Route::middleware(['auth:sanctum', CheckAbilities::class.':perfil:leer'])->get('/user', function (Request $request) {
     return $request->user()->only(['id', 'name', 'apellidos', 'tipo', 'email', 'email_verified_at', 'created_at', 'updated_at']);
 });
 

@@ -120,9 +120,11 @@ class ApiV1Test extends TestCase
         $this->contrato($this->get('/api/v1/perfil'), 'get', '/perfil', 401)->assertHeader('WWW-Authenticate', 'Bearer');
 
         $this->autorizar($cuenta, 'inscripciones:leer');
+        $this->getJson('/api/user')->assertForbidden()->assertJsonMissingPath('email');
         $this->contrato($this->get('/api/v1/perfil'), 'get', '/perfil', 403);
 
         $this->autorizar($cuenta, 'perfil:leer');
+        $this->getJson('/api/user')->assertOk()->assertJsonPath('email', $cuenta->email);
         $this->contrato($this->get('/api/v1/perfil'), 'get', '/perfil', 200)
             ->assertJsonPath('data.id', $cuenta->id)->assertJsonPath('data.email', $cuenta->email)
             ->assertJsonMissingPath('data.password');

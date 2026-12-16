@@ -10,8 +10,8 @@ El orden y los objetivos generales son los del roadmap oficial. Las dependencias
 
 | Estado | Alcance |
 | --- | --- |
-| Actual | PHP 8.5, Laravel 13, Eloquent y Blade. Bootstrap 5.3, Sass, jQuery y Leaflet compilados con Vite 8. Composer y npm para dependencias, PHPUnit 12 y Laravel Pint para desarrollo. Docker Compose con MySQL 8.4 LTS y Mailpit para desarrollo local. |
-| Previsto | Incorporar GitHub Actions, consolidar Docker Compose y MySQL 8.4 LTS, y ampliar las pruebas unitarias, funcionales, de integración y de seguridad. |
+| Actual | PHP 8.5, Laravel 13, Eloquent y Blade. Bootstrap 5.3, Sass, jQuery y Leaflet compilados con Vite 8. Composer y npm para dependencias, PHPUnit 12 y Laravel Pint para desarrollo. Docker Compose con MySQL 8.4 LTS y Mailpit para desarrollo local. GitHub Actions ejecuta las pruebas PHPUnit y E2E con Chromium, la compilación, el control de estilo y las auditorías. |
+| Previsto | Documentación final del portfolio y presentación profesional según las fases 20 y 21. |
 
 ## Fases oficiales
 

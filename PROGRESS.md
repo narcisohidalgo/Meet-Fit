@@ -142,6 +142,11 @@
 - **Evidencias locales.** En un checkout aislado pasaron la instalación, Vite, 79 pruebas PHPUnit con 766 aserciones, tres recorridos Chromium, actionlint, Pint en el alcance configurado, OpenAPI y las auditorías de dependencias. Se verificaron los alcances de push y pull request y el escaneo de los 20 commits desde el saneamiento. La excepción local de Gitleaks se limita a la clave ficticia del Compose de pruebas. Vite conserva los avisos previos de Sass. Los 28 archivos con diferencias de estilo previas quedan fuera de la comprobación incremental hasta que se modifiquen.
 - **Evidencias en GitHub Actions.** La [primera ejecución de integración continua](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/49623770912) finalizó correctamente para el commit b18da1b123bbd55c5841012eb7390320022ad43c en feature/modernization. Pasaron la instalación, Vite, actionlint, el control de secretos, Pint, la validación de OpenAPI, 79 pruebas PHPUnit con 766 aserciones y tres recorridos Chromium. Las auditorías de Composer y npm no detectaron vulnerabilidades.
 
+## Fase 19 · Auditoría final del proyecto
+
+- **Correcciones.** Permiso de lectura del perfil en la API histórica, paginación de las listas personales y renderizado de formularios con datos rechazados. Se retiraron del índice cinco artefactos antiguos de Vite y se corrigió el inventario tecnológico.
+- **Evidencias.** Instalación Docker desde clon limpio con 16 migraciones y tres ejemplos. Pasaron 81 pruebas PHPUnit con 787 aserciones, tres recorridos E2E y las comprobaciones de teclado a 320 píxeles. La revocación histórica sigue pendiente de acreditación. [Informe y bloqueo de publicación](docs/auditoria-final.md).
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
@@ -149,4 +154,4 @@
 
 ## Siguiente paso
 
-La fase 18 queda cerrada en `feature/modernization` tras la primera ejecución satisfactoria en GitHub Actions. La fase 19, Auditoría final del proyecto, sigue pendiente.
+La fase 19 reúne la auditoría y las correcciones validadas localmente en feature/modernization. La recomendación de difusión pública del portfolio sigue bloqueada hasta acreditar la revocación o rotación de las credenciales históricas.

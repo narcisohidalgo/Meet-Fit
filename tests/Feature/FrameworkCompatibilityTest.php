@@ -41,6 +41,17 @@ class FrameworkCompatibilityTest extends TestCase
         $this->get('/home')->assertRedirect(route('login'));
     }
 
+    public function test_forms_render_after_validation_rejects_non_text_values(): void
+    {
+        $datos = array_fill_keys(['email', 'name', 'nombre', 'apellidos'], ['valor']);
+        foreach (['/login', '/register', '/password/reset', '/password/reset/fixture'] as $ruta) {
+            $this->withSession(['_old_input' => $datos])->get($ruta)->assertOk();
+        }
+
+        $this->actingAs(User::factory()->create())->withSession(['_old_input' => $datos])
+            ->get('/perfil')->assertOk();
+    }
+
     public function test_a_user_can_log_in_with_the_web_guard(): void
     {
         $user = User::factory()->create();

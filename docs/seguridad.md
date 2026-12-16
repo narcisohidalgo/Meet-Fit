@@ -12,7 +12,7 @@
 | Ver la lista de espera y retirar inscripciones de otras personas | Solo el organizador. La retirada usa DELETE y protección CSRF. |
 | Consultar o cancelar la inscripción propia | Sesión web del titular. La cancelación usa DELETE y protección CSRF. |
 | Consultar y modificar el perfil | Sesión de la cuenta actual. La modificación exige la contraseña actual y protección CSRF. |
-| Consultar `/api/user` | Token Bearer de Sanctum vigente. La respuesta contiene solo los campos previstos de la cuenta del token. |
+| Consultar `/api/user` | Token Bearer de Sanctum vigente con permiso `perfil:leer`. La respuesta contiene solo los campos previstos de la cuenta del token. |
 | Consultar el panel, las cuentas y el historial | Sesión web y permiso de administración concedido explícitamente. |
 | Ocultar o restaurar una actividad | Sesión web con permiso administrativo, PATCH, CSRF, contraseña actual y límite de intentos. |
 

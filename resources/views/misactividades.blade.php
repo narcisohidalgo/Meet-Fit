@@ -45,6 +45,7 @@
             @endforeach
         </ul>
     @endif
+    @include('admin.paginacion', ['pagina' => $misactividades])
 </main>
 
 @include('includes.footer')
