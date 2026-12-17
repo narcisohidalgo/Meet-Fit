@@ -1,6 +1,6 @@
 # Auditoría final de Meet&Fit
 
-Auditoría del 16 de diciembre de 2026 sobre el contenido de `feature/modernization` que corresponde a la revisión saneada `dc3b45ad4b81c27f83ed35b9763e4fb1046e2a86`. Los resultados locales incluyen las correcciones de esta fase.
+Auditoría del 16 de diciembre de 2026 sobre el contenido de `feature/modernization` que corresponde a la revisión saneada `123b2c2af7d3718350e7b644c0f8d349b0e0cc41`. Los resultados locales incluyen las correcciones de esta fase.
 
 ## Hallazgos y resolución
 

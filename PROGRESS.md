@@ -2,7 +2,7 @@
 
 ## Cierre documental de la fase 0
 
-- **Base de la fase 0.** El historial saneado tiene como punta local de `main` el commit `7eaf08cc36bf70fb48c0223c1193ba9c1b9cd0f3`. La rama `feature/modernization` conserva esa base como antecesora.
+- **Base de la fase 0.** El historial saneado tiene como punta local de `main` el commit `6b22e4afb67f242c9972669d0c15e8cd8808b3bc`. La rama `feature/modernization` conserva esa base como antecesora.
 - **Publicación verificada en 0.7.4.** Los seis commits publicados coincidían con el clon limpio de entonces. La publicación del saneamiento posterior de metadatos sigue pendiente.
 - **Documentación.** `AGENTS.md`, `ROADMAP.md` y `PROGRESS.md` fueron revisados y aprobados. El commit local de estos tres documentos consolida el cierre documental de la fase 0.
 - **Tecnología de partida.** Laravel 10 y PHP ^8.1 con Blade, Bootstrap 5, Sass y Vite 4. La fase 2 registra la actualización del backend.
@@ -140,7 +140,7 @@
 - **Automatización.** Un workflow reutiliza Compose para instalar desde los archivos de bloqueo, compilar Vite y ejecutar PHPUnit y Chromium. Comprueba el manifiesto PHP, el estilo con Pint, OpenAPI con Redocly, avisos de Composer y npm y posibles secretos con Gitleaks. La acción de checkout y las imágenes de análisis están fijadas por SHA o digest.
 - **Alcance.** Los cambios solo documentales en pull requests mantienen actionlint y el control de secretos. Las ejecuciones nuevas cancelan las anteriores de la misma referencia. CI requiere lectura del repositorio y usa MySQL temporal y Mailpit. No requiere secretos de GitHub ni programa ejecuciones o despliegues.
 - **Evidencias locales.** En un checkout aislado pasaron la instalación, Vite, 79 pruebas PHPUnit con 766 aserciones, tres recorridos Chromium, actionlint, Pint en el alcance configurado, OpenAPI y las auditorías de dependencias. Se verificaron los alcances de push y pull request y el escaneo de los 20 commits desde el saneamiento. La excepción local de Gitleaks se limita a la clave ficticia del Compose de pruebas. Vite conserva los avisos previos de Sass. Los 28 archivos con diferencias de estilo previas quedan fuera de la comprobación incremental hasta que se modifiquen.
-- **Evidencias en GitHub Actions.** La primera integración continua finalizó correctamente para el contenido que corresponde al commit saneado `ac68603d6f5380d39d2e8c9730dcfffcbbece392` de `feature/modernization`. Pasaron la instalación, Vite, actionlint, el control de secretos, Pint, la validación de OpenAPI, 79 pruebas PHPUnit con 766 aserciones y tres recorridos Chromium. Las auditorías de Composer y npm no detectaron vulnerabilidades.
+- **Evidencias en GitHub Actions.** La primera integración continua finalizó correctamente para el contenido que corresponde al commit saneado `83f6d4d1547ee27d140a2c91a75ba2b5ad0a0360` de `feature/modernization`. Pasaron la instalación, Vite, actionlint, el control de secretos, Pint, la validación de OpenAPI, 79 pruebas PHPUnit con 766 aserciones y tres recorridos Chromium. Las auditorías de Composer y npm no detectaron vulnerabilidades.
 
 ## Fase 19 · Auditoría final del proyecto
 
@@ -154,7 +154,7 @@
 - Se reutilizó la ejecución de GitHub Actions de la fase 19 con 81 pruebas PHPUnit y tres recorridos E2E.
 
 - La primera ejecución de GitHub Actions de la fase 20 se detuvo por 28 avisos de Composer en siete paquetes. El bloqueo corregido usa Guzzle 7.19.1, los seis componentes afectados de Symfony 8.2.2 y PSR-7 2.13.8, requerido por Guzzle.
-- En Docker con PHP 8.5.13 y Laravel 13.46.0 pasaron las auditorías Composer y npm sin avisos, 81 pruebas PHPUnit con 787 aserciones y tres recorridos Chromium. También se verificaron Compose, Vite, el manifiesto, la plataforma, Pint, actionlint, OpenAPI y el escaneo de secretos. La ejecución remota del bloqueo corregido pasó las auditorías y las suites. Los resultados corresponden al contenido de `cbacc8fb5069601f1335e85a353f34c55afd915b` antes del saneamiento de metadatos.
+- En Docker con PHP 8.5.13 y Laravel 13.46.0 pasaron las auditorías Composer y npm sin avisos, 81 pruebas PHPUnit con 787 aserciones y tres recorridos Chromium. También se verificaron Compose, Vite, el manifiesto, la plataforma, Pint, actionlint, OpenAPI y el escaneo de secretos. La ejecución remota del bloqueo corregido pasó las auditorías y las suites. Los resultados corresponden al contenido de `39983f107cb796a78214eba2c324dc1c5417570f` antes del saneamiento de metadatos.
 
 ## Decisiones adoptadas y pendientes
 

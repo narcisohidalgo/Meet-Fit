@@ -40,9 +40,9 @@ jobs:
           EVENTO: ${{ github.event_name }}
           BASE_PR: ${{ github.event.pull_request.base.sha }}
           # El historial acumulado cubre también las ejecuciones canceladas.
-          BASE_HISTORIAL: 7eaf08cc36bf70fb48c0223c1193ba9c1b9cd0f3
+          BASE_HISTORIAL: 6b22e4afb67f242c9972669d0c15e8cd8808b3bc
           # El estilo incremental parte del cierre de la fase 17.
-          BASE_ESTILO: aa93bbe3e02fd0cb3f59a299f0adc9a5706fa8ff
+          BASE_ESTILO: 7862cedf46c488560f3662c05e73d635419dc9a3
         run: |
           historial=HEAD
           estilo=
