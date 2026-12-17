@@ -32,11 +32,9 @@ Capturas de la aplicación en Docker con datos ficticios. El catálogo móvil mu
 
 ## Arranque con Docker
 
-Necesitas Git y Docker Compose con motor Linux y soporte para `up --wait`. Ejecuta estos comandos desde una terminal.
+Necesitas Git y Docker Compose con motor Linux y soporte para `up --wait`. Ejecuta este comando desde la raíz del clon local.
 
 ```sh
-git clone --branch feature/modernization https://github.com/narcisohidalgo/Meet-Fit.git Meet-Fit-Clean
-cd Meet-Fit-Clean
 docker compose --env-file .env.example up --build -d --wait --wait-timeout 180
 ```
 
@@ -84,8 +82,8 @@ docker compose --env-file .env.example -f compose.test.yaml run --rm --no-deps e
 docker compose --env-file .env.example -f compose.test.yaml down
 ```
 
-La suite usa una base MySQL temporal y un buzón de pruebas. GitHub Actions valida también la compilación, el estilo, OpenAPI, las dependencias y los secretos. La ejecución de la fase 19 pasó **81 pruebas PHPUnit, 787 aserciones y tres recorridos E2E**. [Guía de pruebas](docs/pruebas.md) · [Workflow](.github/workflows/ci.yml) · [Ejecución de CI](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/49724977213)
+La suite usa una base MySQL temporal y un buzón de pruebas. GitHub Actions valida también la compilación, el estilo, OpenAPI, las dependencias y los secretos. La ejecución de la fase 19 pasó **81 pruebas PHPUnit, 787 aserciones y tres recorridos E2E**. [Guía de pruebas](docs/pruebas.md) · [Workflow](.github/workflows/ci.yml) · [Resultados de la auditoría](docs/auditoria-final.md)
 
 ## Estado de seguridad
 
-La revocación o rotación de las credenciales históricas sigue pendiente de acreditación. Se mantiene el bloqueo de la recomendación de difusión pública del portfolio hasta resolver ese hallazgo. [Auditoría final y riesgos residuales](docs/auditoria-final.md)
+El riesgo por las credenciales históricas se cerró tras confirmar la revocación de las contraseñas de aplicación de Google y la retirada del entorno XAMPP. Docker usa credenciales propias y Mailpit. La difusión pública sigue pendiente de la publicación y verificación del historial con los metadatos saneados. [Auditoría final y riesgos residuales](docs/auditoria-final.md)

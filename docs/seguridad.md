@@ -44,10 +44,10 @@ Para revocarlo, asigna false en la misma cuenta. Las solicitudes posteriores req
 - En producción configura `APP_URL` con el dominio canónico HTTPS, `APP_ENV=production` y `APP_DEBUG=false`. Mantén las cookies seguras y configura el proxy de confianza de acuerdo con la topología real.
 - Docker de desarrollo captura el correo en Mailpit. Fuera de Docker, log sigue siendo el valor de la plantilla local. Protege el buzón y los registros de desarrollo, porque los enlaces de recuperación incluyen tokens de un solo uso. En producción, la recuperación requiere un transporte autorizado y excluye log, array y Mailpit, así como el failover preconfigurado que escribe en el registro.
 - Los seeders de demostración se reservan al desarrollo y las pruebas. Las cuentas nuevas de demostración se generan con contraseñas aleatorias. Si una base antigua contiene cuentas de demostración, revisa y rota sus credenciales antes de reutilizarla.
-- Las pruebas de esta fase usaron una base aislada y datos ficticios. El estado de la rotación de credenciales históricas se recoge en `PROGRESS.md`.
+- Las pruebas de esta fase usaron una base aislada y datos ficticios. El cierre del riesgo histórico y el estado de publicación se recogen en `PROGRESS.md`.
 
 ## Auditoría de dependencias
 
 La auditoría de Composer detectó 28 avisos en siete paquetes al publicar la documentación de la fase 20. El ajuste selectivo del bloqueo instala Guzzle 7.19.1 y PSR-7 2.13.8, junto con los seis componentes afectados de Symfony 8.2.2 (ErrorHandler, HttpFoundation, HttpKernel, Mailer, Mime y Routing). La auditoría local del bloqueo corregido devolvió cero avisos. [Historial de comprobaciones](../PROGRESS.md#fase-20--documentación-y-preparación-del-portfolio)
 
-La revocación o rotación de las credenciales históricas sigue pendiente de acreditación. [Hallazgo y riesgos residuales](auditoria-final.md)
+El cambio de contraseña de la cuenta histórica de Google revocó las contraseñas de aplicación anteriores. El entorno XAMPP quedó retirado del uso operativo y Docker conserva Mailpit. La publicación del historial con metadatos saneados sigue pendiente. [Hallazgo y riesgos residuales](auditoria-final.md)

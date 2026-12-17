@@ -15,7 +15,7 @@ Meet&Fit organiza actividades deportivas. Prioriza una experiencia fiable, un c�
 
 ## Seguridad y autorizaciones
 
-- Trabaja en `Meet-Fit-Clean`. Mantén aislados el repositorio original, el respaldo y el espejo de saneamiento. Las copias preservadas sirven como insumos verificados. Evita trasladar `.git`, fusionar ramas antiguas o reutilizar su configuración de entorno.
+- Trabaja en `Meet-Fit-Metadata-Clean` para preparar el historial saneado. Mantén aislados el repositorio original, el respaldo, el espejo de saneamiento y el clon anterior. Las copias preservadas sirven como insumos verificados. Evita trasladar `.git`, fusionar ramas antiguas o reutilizar su configuración de entorno.
 - Guarda los secretos fuera de Git. Usa valores ficticios en `.env.example` y conserva las reglas de exclusión de `.env` y sus variantes. Evita exponer credenciales en diffs, registros o informes. Crea el entorno local a partir de la plantilla con credenciales vigentes. Usa Mailpit para el correo en Docker de desarrollo y log como valor predeterminado fuera de Docker. En las pruebas de correo utiliza cuentas ficticias y evita servicios externos.
 - Solicita autorización explícita antes de crear commits, hacer push, cambiar remotos, reescribir historial, eliminar datos o actuar sobre repositorios históricos o sistemas compartidos. Verifica el destino y limita la acción al alcance aprobado.
 

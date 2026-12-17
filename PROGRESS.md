@@ -2,8 +2,8 @@
 
 ## Cierre documental de la fase 0
 
-- **Entorno activo.** `Meet-Fit-Clean`, rama local `feature/modernization` creada desde el commit saneado `f03e13f4cfa6ea7eb48fb0588b7b2c31868e5430`. `main` y `origin/main` apuntan a ese commit y `main` sigue a `origin/main`.
-- **Publicación verificada en 0.7.4.** GitHub anunciaba únicamente `main` en ese commit. Los seis commits publicados coincidían con el clon limpio.
+- **Base de la fase 0.** El historial saneado tiene como punta local de `main` el commit `7eaf08cc36bf70fb48c0223c1193ba9c1b9cd0f3`. La rama `feature/modernization` conserva esa base como antecesora.
+- **Publicación verificada en 0.7.4.** Los seis commits publicados coincidían con el clon limpio de entonces. La publicación del saneamiento posterior de metadatos sigue pendiente.
 - **Documentación.** `AGENTS.md`, `ROADMAP.md` y `PROGRESS.md` fueron revisados y aprobados. El commit local de estos tres documentos consolida el cierre documental de la fase 0.
 - **Tecnología de partida.** Laravel 10 y PHP ^8.1 con Blade, Bootstrap 5, Sass y Vite 4. La fase 2 registra la actualización del backend.
 
@@ -140,27 +140,27 @@
 - **Automatización.** Un workflow reutiliza Compose para instalar desde los archivos de bloqueo, compilar Vite y ejecutar PHPUnit y Chromium. Comprueba el manifiesto PHP, el estilo con Pint, OpenAPI con Redocly, avisos de Composer y npm y posibles secretos con Gitleaks. La acción de checkout y las imágenes de análisis están fijadas por SHA o digest.
 - **Alcance.** Los cambios solo documentales en pull requests mantienen actionlint y el control de secretos. Las ejecuciones nuevas cancelan las anteriores de la misma referencia. CI requiere lectura del repositorio y usa MySQL temporal y Mailpit. No requiere secretos de GitHub ni programa ejecuciones o despliegues.
 - **Evidencias locales.** En un checkout aislado pasaron la instalación, Vite, 79 pruebas PHPUnit con 766 aserciones, tres recorridos Chromium, actionlint, Pint en el alcance configurado, OpenAPI y las auditorías de dependencias. Se verificaron los alcances de push y pull request y el escaneo de los 20 commits desde el saneamiento. La excepción local de Gitleaks se limita a la clave ficticia del Compose de pruebas. Vite conserva los avisos previos de Sass. Los 28 archivos con diferencias de estilo previas quedan fuera de la comprobación incremental hasta que se modifiquen.
-- **Evidencias en GitHub Actions.** La [primera ejecución de integración continua](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/49623770912) finalizó correctamente para el commit b18da1b123bbd55c5841012eb7390320022ad43c en feature/modernization. Pasaron la instalación, Vite, actionlint, el control de secretos, Pint, la validación de OpenAPI, 79 pruebas PHPUnit con 766 aserciones y tres recorridos Chromium. Las auditorías de Composer y npm no detectaron vulnerabilidades.
+- **Evidencias en GitHub Actions.** La primera integración continua finalizó correctamente para el contenido que corresponde al commit saneado `ac68603d6f5380d39d2e8c9730dcfffcbbece392` de `feature/modernization`. Pasaron la instalación, Vite, actionlint, el control de secretos, Pint, la validación de OpenAPI, 79 pruebas PHPUnit con 766 aserciones y tres recorridos Chromium. Las auditorías de Composer y npm no detectaron vulnerabilidades.
 
 ## Fase 19 · Auditoría final del proyecto
 
 - **Correcciones.** Permiso de lectura del perfil en la API histórica, paginación de las listas personales y renderizado de formularios con datos rechazados. Se retiraron del índice cinco artefactos antiguos de Vite y se corrigió el inventario tecnológico.
-- **Evidencias.** Instalación Docker desde clon limpio con 16 migraciones y tres ejemplos. Pasaron 81 pruebas PHPUnit con 787 aserciones, tres recorridos E2E y las comprobaciones de teclado a 320 píxeles. La revocación histórica sigue pendiente de acreditación. [Informe y bloqueo de publicación](docs/auditoria-final.md).
+- **Evidencias.** Instalación Docker desde clon limpio con 16 migraciones y tres ejemplos. Pasaron 81 pruebas PHPUnit con 787 aserciones, tres recorridos E2E y las comprobaciones de teclado a 320 píxeles. [Informe de auditoría y seguimiento](docs/auditoria-final.md).
 
 ## Fase 20 · Documentación y preparación del portfolio
 
 - El README reúne las funcionalidades, la arquitectura, las decisiones verificables, el arranque en Docker, la API y las pruebas. La ficha técnica incluye texto para el CV, un recorrido de demostración y preguntas de entrevista. [Material técnico](docs/portfolio-tecnico.md)
 - Las cuatro capturas proceden de Chromium sobre un clon limpio de la fase 19 con Docker y datos ficticios. Se comprobaron la portada, el catálogo a 390 píxeles, Swagger UI y una inscripción confirmada desde la interfaz.
-- Se reutilizó la ejecución de GitHub Actions de la fase 19 con 81 pruebas PHPUnit y tres recorridos E2E. El hallazgo histórico conserva su gravedad y el bloqueo de la recomendación de difusión. [Ejecución de CI](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/49724977213)
+- Se reutilizó la ejecución de GitHub Actions de la fase 19 con 81 pruebas PHPUnit y tres recorridos E2E.
 
-- La primera ejecución de GitHub Actions de la fase 20 se detuvo por 28 avisos de Composer en siete paquetes. El bloqueo corregido usa Guzzle 7.19.1, los seis componentes afectados de Symfony 8.2.2 y PSR-7 2.13.8, requerido por Guzzle. [Ejecución que detectó los avisos](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/49980478557)
-- En Docker con PHP 8.5.13 y Laravel 13.46.0 pasaron las auditorías Composer y npm sin avisos, 81 pruebas PHPUnit con 787 aserciones y tres recorridos Chromium. También se verificaron Compose, Vite, el manifiesto, la plataforma, Pint, actionlint, OpenAPI y el escaneo de secretos. La ejecución remota del bloqueo corregido queda pendiente de su publicación.
+- La primera ejecución de GitHub Actions de la fase 20 se detuvo por 28 avisos de Composer en siete paquetes. El bloqueo corregido usa Guzzle 7.19.1, los seis componentes afectados de Symfony 8.2.2 y PSR-7 2.13.8, requerido por Guzzle.
+- En Docker con PHP 8.5.13 y Laravel 13.46.0 pasaron las auditorías Composer y npm sin avisos, 81 pruebas PHPUnit con 787 aserciones y tres recorridos Chromium. También se verificaron Compose, Vite, el manifiesto, la plataforma, Pint, actionlint, OpenAPI y el escaneo de secretos. La ejecución remota del bloqueo corregido pasó las auditorías y las suites. Los resultados corresponden al contenido de `cbacc8fb5069601f1335e85a353f34c55afd915b` antes del saneamiento de metadatos.
 
 ## Decisiones adoptadas y pendientes
 
-- El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
-- La revocación o rotación de las credenciales antiguas sigue sin confirmarse. El inventario público cubre las referencias anunciadas. Pueden persistir copias antiguas, forks, cachés o referencias internas. Los datos para GitHub Support están preparados para evaluar una solicitud si procede.
+- **Riesgo de credenciales cerrado.** El titular confirmó que cambió la contraseña de Google y la huella de esa cuenta coincidió con la del SMTP histórico. Google revoca las contraseñas de aplicación anteriores al cambiar la contraseña. Meet&Fit solo se ejecutó localmente en XAMPP y la revisión confirmó la retirada del entorno operativo. Docker genera credenciales propias y conserva Mailpit. [Evidencias y alcance](docs/auditoria-final.md).
+- **Publicación del historial pendiente.** El clon independiente verificó 31 commits con árboles, autores, fechas y relaciones conservados. Las dos direcciones privadas quedaron ausentes de los objetos del clon. Es necesario publicar y verificar las referencias saneadas antes de recomendar la difusión pública.
 
 ## Siguiente paso
 
-La fase 20 reúne la documentación técnica y las capturas verificadas en feature/modernization. La fase 21 sigue pendiente y la recomendación de difusión pública del portfolio continúa bloqueada hasta acreditar la revocación o rotación de las credenciales históricas.
+La difusión pública y la publicación en LinkedIn siguen pendientes de la autorización y de verificar la publicación de las referencias saneadas. Los resultados anteriores de pruebas documentan el mismo código de aplicación en Docker.
