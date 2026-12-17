@@ -153,6 +153,9 @@
 - Las cuatro capturas proceden de Chromium sobre un clon limpio de la fase 19 con Docker y datos ficticios. Se comprobaron la portada, el catálogo a 390 píxeles, Swagger UI y una inscripción confirmada desde la interfaz.
 - Se reutilizó la ejecución de GitHub Actions de la fase 19 con 81 pruebas PHPUnit y tres recorridos E2E. El hallazgo histórico conserva su gravedad y el bloqueo de la recomendación de difusión. [Ejecución de CI](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/49724977213)
 
+- La primera ejecución de GitHub Actions de la fase 20 se detuvo por 28 avisos de Composer en siete paquetes. El bloqueo corregido usa Guzzle 7.19.1, los seis componentes afectados de Symfony 8.2.2 y PSR-7 2.13.8, requerido por Guzzle. [Ejecución que detectó los avisos](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/49980478557)
+- En Docker con PHP 8.5.13 y Laravel 13.46.0 pasaron las auditorías Composer y npm sin avisos, 81 pruebas PHPUnit con 787 aserciones y tres recorridos Chromium. También se verificaron Compose, Vite, el manifiesto, la plataforma, Pint, actionlint, OpenAPI y el escaneo de secretos. La ejecución remota del bloqueo corregido queda pendiente de su publicación.
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
