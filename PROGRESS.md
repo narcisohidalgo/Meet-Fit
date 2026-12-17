@@ -147,6 +147,12 @@
 - **Correcciones.** Permiso de lectura del perfil en la API histórica, paginación de las listas personales y renderizado de formularios con datos rechazados. Se retiraron del índice cinco artefactos antiguos de Vite y se corrigió el inventario tecnológico.
 - **Evidencias.** Instalación Docker desde clon limpio con 16 migraciones y tres ejemplos. Pasaron 81 pruebas PHPUnit con 787 aserciones, tres recorridos E2E y las comprobaciones de teclado a 320 píxeles. La revocación histórica sigue pendiente de acreditación. [Informe y bloqueo de publicación](docs/auditoria-final.md).
 
+## Fase 20 · Documentación y preparación del portfolio
+
+- El README reúne las funcionalidades, la arquitectura, las decisiones verificables, el arranque en Docker, la API y las pruebas. La ficha técnica incluye texto para el CV, un recorrido de demostración y preguntas de entrevista. [Material técnico](docs/portfolio-tecnico.md)
+- Las cuatro capturas proceden de Chromium sobre un clon limpio de la fase 19 con Docker y datos ficticios. Se comprobaron la portada, el catálogo a 390 píxeles, Swagger UI y una inscripción confirmada desde la interfaz.
+- Se reutilizó la ejecución de GitHub Actions de la fase 19 con 81 pruebas PHPUnit y tres recorridos E2E. El hallazgo histórico conserva su gravedad y el bloqueo de la recomendación de difusión. [Ejecución de CI](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/49724977213)
+
 ## Decisiones adoptadas y pendientes
 
 - El saneamiento se aisló en un espejo y la publicación afectó exclusivamente a `main`. El desarrollo continúa en el clon limpio. Los repositorios antiguos y las copias preservadas conservan su función de respaldo o evidencia.
@@ -154,4 +160,4 @@
 
 ## Siguiente paso
 
-La fase 19 reúne la auditoría y las correcciones validadas localmente en feature/modernization. La recomendación de difusión pública del portfolio sigue bloqueada hasta acreditar la revocación o rotación de las credenciales históricas.
+La fase 20 reúne la documentación técnica y las capturas verificadas en feature/modernization. La fase 21 sigue pendiente y la recomendación de difusión pública del portfolio continúa bloqueada hasta acreditar la revocación o rotación de las credenciales históricas.
