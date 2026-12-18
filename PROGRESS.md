@@ -149,7 +149,7 @@
 
 ## Fase 20 · Documentación y preparación del portfolio
 
-- El README reúne las funcionalidades, la arquitectura, las decisiones verificables, el arranque en Docker, la API y las pruebas. La ficha técnica incluye texto para el CV, un recorrido de demostración y preguntas de entrevista. [Material técnico](docs/portfolio-tecnico.md)
+- El README reúne las funcionalidades, la arquitectura, las decisiones verificables, el arranque en Docker, la API y las pruebas. La ficha técnica para CV, demostración y entrevistas se conserva fuera del repositorio.
 - Las cuatro capturas proceden de Chromium sobre un clon limpio de la fase 19 con Docker y datos ficticios. Se comprobaron la portada, el catálogo a 390 píxeles, Swagger UI y una inscripción confirmada desde la interfaz.
 - Se reutilizó la ejecución de GitHub Actions de la fase 19 con 81 pruebas PHPUnit y tres recorridos E2E.
 
@@ -165,7 +165,7 @@
 
 ## Fase 21 · Preparación de la presentación profesional
 
-- Se reutilizaron las capturas con datos ficticios y los materiales de entrevista. La presentación y los guiones enlazan la ejecución del historial saneado y las evidencias del ensayo local en Chromium. [Presentación para recruiters](docs/portfolio/presentacion-recruiters.pptx) · [Guion de entrevista](docs/portfolio/entrevista.md) · [Demo local](docs/portfolio/demo.md) · [Borrador de LinkedIn](docs/portfolio/linkedin-borrador.md)
+- Se reutilizaron las capturas con datos ficticios y los materiales de entrevista. La presentación y los guiones enlazan la ejecución del historial saneado y las evidencias del ensayo local en Chromium. Los materiales de presentación, entrevista, demo y LinkedIn se conservan en una carpeta local privada. Las capturas y las guías técnicas siguen disponibles en el repositorio.
 
 ## Cierre definitivo del proyecto
 

@@ -4,7 +4,7 @@ Aplicación web para organizar actividades deportivas, encontrar planes y reserv
 
 ![Portada de Meet&Fit con el acceso al catálogo de actividades](docs/capturas/portada.jpg)
 
-[Arranque con Docker](#arranque-con-docker) · [Arquitectura](#arquitectura) · [API REST](#api-rest) · [Pruebas](#pruebas) · [Ficha técnica para CV y entrevistas](docs/portfolio-tecnico.md)
+[Arranque con Docker](#arranque-con-docker) · [Arquitectura](#arquitectura) · [API REST](#api-rest) · [Pruebas](#pruebas)
 
 ## Funcionalidades
 
@@ -85,7 +85,3 @@ docker compose --env-file .env.example -f compose.test.yaml down
 ```
 
 La suite usa una base MySQL temporal y un buzón de pruebas. GitHub Actions valida también la compilación, el estilo, OpenAPI, las dependencias y los secretos. La ejecución de integración en `main` pasó **81 pruebas PHPUnit, 787 aserciones y tres recorridos E2E**. Las auditorías de Composer y npm devolvieron cero avisos. [GitHub Actions](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/50237244068) [Guía de pruebas](docs/pruebas.md) · [Workflow](.github/workflows/ci.yml) · [Resultados de la auditoría](docs/auditoria-final.md)
-
-## Estado de seguridad
-
-El riesgo por las credenciales históricas se cerró tras confirmar la revocación de las contraseñas de aplicación de Google y la retirada del entorno XAMPP. Docker usa credenciales propias y Mailpit. Las dos ramas saneadas ya se publicaron y se verificó la ausencia de las direcciones privadas revisadas en su historial alcanzable. La difusión profesional en LinkedIn queda pendiente de autorización expresa. [Auditoría final y riesgos residuales](docs/auditoria-final.md)
