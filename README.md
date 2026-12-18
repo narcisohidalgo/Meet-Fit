@@ -69,13 +69,29 @@ flowchart LR
 
 ## API REST
 
-La API estable usa el prefijo `/api/v1`. Puedes consultar sin token el catálogo de actividades. Para el perfil y las inscripciones se requiere un token Bearer con el permiso correspondiente.
+La aplicación dispone de una API REST versionada y documentada mediante OpenAPI 3.1 y Swagger UI.
+
+La API utiliza el prefijo `/api/v1`. El catálogo de actividades es
+de acceso público, mientras que las operaciones de perfil e
+inscripciones requieren autenticación mediante Laravel Sanctum.
+
+Una vez iniciada la aplicación con Docker, la API estará disponible en:
+
+| Recurso | Dirección local |
+|---|---|
+| Swagger UI | `http://localhost:8000/api/documentacion` |
+| OpenAPI JSON | `http://localhost:8000/api/openapi.json` |
+
+Ejemplo de consulta:
 
 ```sh
 curl "http://localhost:8000/api/v1/actividades"
 ```
 
-[Swagger UI local](http://localhost:8000/api/documentacion) · [OpenAPI JSON local](http://localhost:8000/api/openapi.json) · [Contrato fuente](resources/openapi/v1.json) · [Guía de API y tokens](docs/api.md)
+**Documentación:**
+
+- [Especificación OpenAPI](resources/openapi/v1.json)
+- [Guía de API y autenticación](docs/api.md)
 
 ## Pruebas
 
