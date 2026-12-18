@@ -129,4 +129,4 @@ docker compose --env-file .env.example -f compose.test.yaml run --rm --no-deps e
 docker compose --env-file .env.example -f compose.test.yaml down
 ```
 
-La suite usa una base MySQL temporal y un buzón de pruebas. GitHub Actions valida también la compilación, el estilo, OpenAPI, las dependencias y los secretos. La ejecución de integración en `main` pasó **81 pruebas PHPUnit, 787 aserciones y tres recorridos E2E**. Las auditorías de Composer y npm devolvieron cero avisos. [GitHub Actions](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/50237244068) [Guía de pruebas](docs/pruebas.md) · [Workflow](.github/workflows/ci.yml) · [Resultados de la auditoría](docs/auditoria-final.md)
+La suite usa una base MySQL temporal y un buzón de pruebas. GitHub Actions valida también la compilación, el estilo, OpenAPI, las dependencias y los secretos. La ejecución de integración en `main` pasó **81 pruebas PHPUnit, 787 aserciones y tres recorridos E2E**. Las auditorías de Composer y npm devolvieron cero avisos. [GitHub Actions](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/50237244068) [Guía de pruebas](docs/pruebas.md) · [Workflow](.github/workflows/ci.yml)
