@@ -167,6 +167,11 @@
 
 - Se reutilizaron las capturas con datos ficticios y los materiales de entrevista. La presentación y los guiones enlazan la ejecución del historial saneado y las evidencias del ensayo local en Chromium. [Presentación para recruiters](docs/portfolio/presentacion-recruiters.pptx) · [Guion de entrevista](docs/portfolio/entrevista.md) · [Demo local](docs/portfolio/demo.md) · [Borrador de LinkedIn](docs/portfolio/linkedin-borrador.md)
 
-## Siguiente paso
+## Cierre definitivo del proyecto
 
-La preparación de la fase 21 queda completa. La difusión profesional y la publicación en LinkedIn requieren autorización expresa.
+- **Integración.** El PR #1 incorporó `feature/modernization` a `main` mediante el commit `7692606da0d3ff8d314ce1c61c31da0e8f89453a`. Se verificaron ambos padres y la coincidencia del árbol integrado con la rama revisada. [PR #1](https://github.com/narcisohidalgo/Meet-Fit/pull/1)
+- **Validación en main.** GitHub Actions completó el escaneo de secretos, la compilación, la validación OpenAPI y las auditorías de Composer y npm sin avisos. Pasaron 81 pruebas PHPUnit con 787 aserciones y tres recorridos Chromium. [GitHub Actions](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/50237244068)
+- **Netlify.** El titular confirmó que detuvo las compilaciones automáticas y configuró los registros como privados. Los fallos de despliegue anteriores correspondían a controles externos que GitHub no exigía para `main`. El entorno de demo documentado sigue siendo Docker local.
+- **Alcance del cierre.** La comprobación de privacidad cubre el historial alcanzable desde las ramas saneadas. Cachés, referencias internas, copias privadas y clones de terceros quedan fuera de ese alcance. [Auditoría final](docs/auditoria-final.md#evaluación-de-referencias-residuales)
+
+El cierre técnico y documental del proyecto queda registrado. La publicación en LinkedIn queda pendiente de autorización expresa.

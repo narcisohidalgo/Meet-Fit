@@ -32,10 +32,10 @@ Capturas de la aplicación en Docker con datos ficticios. El catálogo móvil mu
 
 ## Arranque con Docker
 
-Necesitas Git y Docker Compose con motor Linux y soporte para `up --wait`. Desde un entorno nuevo, clona la rama `feature/modernization` y ejecuta Compose. Si ya tienes un clon saneado, basta con ejecutar Compose desde su raíz.
+Necesitas Git y Docker Compose con motor Linux y soporte para `up --wait`. Desde un entorno nuevo, clona `main` y ejecuta Compose. Si ya tienes un clon saneado actualizado a `main`, basta con ejecutar Compose desde su raíz.
 
 ```sh
-git clone --branch feature/modernization https://github.com/narcisohidalgo/Meet-Fit.git Meet-Fit
+git clone --branch main https://github.com/narcisohidalgo/Meet-Fit.git Meet-Fit
 cd Meet-Fit
 docker compose --env-file .env.example up --build -d --wait --wait-timeout 180
 ```
@@ -84,7 +84,7 @@ docker compose --env-file .env.example -f compose.test.yaml run --rm --no-deps e
 docker compose --env-file .env.example -f compose.test.yaml down
 ```
 
-La suite usa una base MySQL temporal y un buzón de pruebas. GitHub Actions valida también la compilación, el estilo, OpenAPI, las dependencias y los secretos. La ejecución sobre el historial saneado pasó **81 pruebas PHPUnit, 787 aserciones y tres recorridos E2E**. Las auditorías de Composer y npm devolvieron cero avisos. [GitHub Actions](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/49995171908) [Guía de pruebas](docs/pruebas.md) · [Workflow](.github/workflows/ci.yml) · [Resultados de la auditoría](docs/auditoria-final.md)
+La suite usa una base MySQL temporal y un buzón de pruebas. GitHub Actions valida también la compilación, el estilo, OpenAPI, las dependencias y los secretos. La ejecución de integración en `main` pasó **81 pruebas PHPUnit, 787 aserciones y tres recorridos E2E**. Las auditorías de Composer y npm devolvieron cero avisos. [GitHub Actions](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/50237244068) [Guía de pruebas](docs/pruebas.md) · [Workflow](.github/workflows/ci.yml) · [Resultados de la auditoría](docs/auditoria-final.md)
 
 ## Estado de seguridad
 

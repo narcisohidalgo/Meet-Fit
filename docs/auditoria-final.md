@@ -40,6 +40,12 @@ El inventario público del 18 de diciembre de 2026 mostró cero forks y cero pul
 
 Con las credenciales revocadas o retiradas y sin una referencia pública residual identificada, no procede abrir una solicitud a GitHub Support en este momento. Si se identifica una referencia pública residual que expone datos personales, o un dato sensible cuyo riesgo persiste tras la revocación, corresponde reevaluar la solicitud. Para ello bastan el repositorio, el identificador de la referencia y el motivo de la retirada, sin incluir valores sensibles. GitHub evalúa si la exposición puede mitigarse mediante la rotación. [Criterios de GitHub Support](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository#fully-removing-the-data-from-github)
 
+## Integración definitiva y Netlify
+
+- El PR #1 se integró en `main` mediante un commit de merge que conserva el historial saneado. El árbol integrado coincide con el de la rama revisada. [PR #1](https://github.com/narcisohidalgo/Meet-Fit/pull/1)
+- GitHub Actions pasó en `main`, incluidas las auditorías de dependencias, OpenAPI, PHPUnit y Chromium. [Validación de main](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/50237244068)
+- El titular confirmó que detuvo las compilaciones automáticas de Netlify y configuró sus registros como privados. Los controles externos anteriores informaban de fallos de despliegue. Antes de integrar se comprobó que GitHub no exigía esos controles para `main`.
+
 ## Riesgos residuales
 
 Los avisos de obsolescencia de Sass y las diferencias históricas de estilo identificadas en la fase 18 siguen siendo deuda de mantenimiento. El 94,68 % de cobertura de líneas corresponde a la medición de la fase 16. Docker y Mailpit se validaron como entorno local. Un despliegue público requerirá una decisión específica sobre alojamiento, HTTPS, correo y operación. La publicación profesional en LinkedIn queda pendiente de autorización expresa.

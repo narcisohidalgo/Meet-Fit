@@ -18,4 +18,4 @@ En la demo se ve cómo una plaza liberada pasa a la primera persona en espera. �
 
 ## Material para acompañar el texto
 
-Usar la [portada](../capturas/portada.jpg) como primera imagen y la [inscripción confirmada](../capturas/inscripcion.jpg) como segunda. Para el enlace del proyecto, usa la [rama de modernización publicada](https://github.com/narcisohidalgo/Meet-Fit/tree/feature/modernization). El README incluye las instrucciones para reproducir la demo con Docker.
+Usar la [portada](../capturas/portada.jpg) como primera imagen y la [inscripción confirmada](../capturas/inscripcion.jpg) como segunda. Para el enlace del proyecto, usa la [repositorio integrado en main](https://github.com/narcisohidalgo/Meet-Fit/tree/main). El README incluye las instrucciones para reproducir la demo con Docker.
