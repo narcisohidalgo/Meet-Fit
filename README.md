@@ -32,9 +32,11 @@ Capturas de la aplicación en Docker con datos ficticios. El catálogo móvil mu
 
 ## Arranque con Docker
 
-Necesitas Git y Docker Compose con motor Linux y soporte para `up --wait`. Ejecuta este comando desde la raíz del clon local.
+Necesitas Git y Docker Compose con motor Linux y soporte para `up --wait`. Desde un entorno nuevo, clona la rama `feature/modernization` y ejecuta Compose. Si ya tienes un clon saneado, basta con ejecutar Compose desde su raíz.
 
 ```sh
+git clone --branch feature/modernization https://github.com/narcisohidalgo/Meet-Fit.git Meet-Fit
+cd Meet-Fit
 docker compose --env-file .env.example up --build -d --wait --wait-timeout 180
 ```
 
@@ -82,8 +84,8 @@ docker compose --env-file .env.example -f compose.test.yaml run --rm --no-deps e
 docker compose --env-file .env.example -f compose.test.yaml down
 ```
 
-La suite usa una base MySQL temporal y un buzón de pruebas. GitHub Actions valida también la compilación, el estilo, OpenAPI, las dependencias y los secretos. La ejecución de la fase 19 pasó **81 pruebas PHPUnit, 787 aserciones y tres recorridos E2E**. [Guía de pruebas](docs/pruebas.md) · [Workflow](.github/workflows/ci.yml) · [Resultados de la auditoría](docs/auditoria-final.md)
+La suite usa una base MySQL temporal y un buzón de pruebas. GitHub Actions valida también la compilación, el estilo, OpenAPI, las dependencias y los secretos. La ejecución sobre el historial saneado pasó **81 pruebas PHPUnit, 787 aserciones y tres recorridos E2E**. Las auditorías de Composer y npm devolvieron cero avisos. [GitHub Actions](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/49995171908) [Guía de pruebas](docs/pruebas.md) · [Workflow](.github/workflows/ci.yml) · [Resultados de la auditoría](docs/auditoria-final.md)
 
 ## Estado de seguridad
 
-El riesgo por las credenciales históricas se cerró tras confirmar la revocación de las contraseñas de aplicación de Google y la retirada del entorno XAMPP. Docker usa credenciales propias y Mailpit. La difusión pública sigue pendiente de la publicación y verificación del historial con los metadatos saneados. [Auditoría final y riesgos residuales](docs/auditoria-final.md)
+El riesgo por las credenciales históricas se cerró tras confirmar la revocación de las contraseñas de aplicación de Google y la retirada del entorno XAMPP. Docker usa credenciales propias y Mailpit. Las dos ramas saneadas ya se publicaron y se verificó la ausencia de las direcciones privadas revisadas en su historial alcanzable. La difusión profesional en LinkedIn queda pendiente de autorización expresa. [Auditoría final y riesgos residuales](docs/auditoria-final.md)

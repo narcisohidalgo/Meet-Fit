@@ -3,7 +3,7 @@
 ## Cierre documental de la fase 0
 
 - **Base de la fase 0.** El historial saneado tiene como punta local de `main` el commit `6b22e4afb67f242c9972669d0c15e8cd8808b3bc`. La rama `feature/modernization` conserva esa base como antecesora.
-- **Publicación verificada en 0.7.4.** Los seis commits publicados coincidían con el clon limpio de entonces. La publicación del saneamiento posterior de metadatos sigue pendiente.
+- **Publicación verificada en 0.7.4.** Los seis commits publicados coincidían con el clon limpio de entonces. El saneamiento posterior de metadatos se publicó y verificó sobre las dos ramas anunciadas.
 - **Documentación.** `AGENTS.md`, `ROADMAP.md` y `PROGRESS.md` fueron revisados y aprobados. El commit local de estos tres documentos consolida el cierre documental de la fase 0.
 - **Tecnología de partida.** Laravel 10 y PHP ^8.1 con Blade, Bootstrap 5, Sass y Vite 4. La fase 2 registra la actualización del backend.
 
@@ -159,8 +159,14 @@
 ## Decisiones adoptadas y pendientes
 
 - **Riesgo de credenciales cerrado.** El titular confirmó que cambió la contraseña de Google y la huella de esa cuenta coincidió con la del SMTP histórico. Google revoca las contraseñas de aplicación anteriores al cambiar la contraseña. Meet&Fit solo se ejecutó localmente en XAMPP y la revisión confirmó la retirada del entorno operativo. Docker genera credenciales propias y conserva Mailpit. [Evidencias y alcance](docs/auditoria-final.md).
-- **Publicación del historial pendiente.** El clon independiente verificó 31 commits con árboles, autores, fechas y relaciones conservados. Las dos direcciones privadas quedaron ausentes de los objetos del clon. Es necesario publicar y verificar las referencias saneadas antes de recomendar la difusión pública.
+- **Historial publicado y verificado.** El 17 de diciembre de 2026 se publicaron `main` en `6b22e4afb67f242c9972669d0c15e8cd8808b3bc` y `feature/modernization` en `99429c00b1ebc2b00f01c147456f430485b92483` mediante un push atómico con leases explícitos. Las dos ramas fueron las únicas referencias anunciadas y ninguno de los 10.705 objetos alcanzables contenía las direcciones privadas comprobadas. Se conservaron los árboles de aplicación, los nombres, las fechas y las relaciones de los commits saneados.
+- **Validación posterior a la publicación.** La ejecución en `feature/modernization` pasó Gitleaks, OpenAPI, las auditorías de Composer y npm sin avisos, 81 pruebas PHPUnit con 787 aserciones y tres recorridos Chromium. [GitHub Actions](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/49995171908)
+- **GitHub Support.** El inventario público revisado el 18 de diciembre mostró cero forks y cero pull requests visibles. La revisión se limitó a referencias y metadatos públicos. La revocación protege las credenciales y no hay constancia de una referencia residual pública. Queda documentado cuándo reevaluar una solicitud de retirada. [Evaluación de referencias residuales](docs/auditoria-final.md#evaluación-de-referencias-residuales)
+
+## Fase 21 · Preparación de la presentación profesional
+
+- Se reutilizaron las capturas con datos ficticios y los materiales de entrevista. La presentación y los guiones enlazan la ejecución del historial saneado y las evidencias del ensayo local en Chromium. [Presentación para recruiters](docs/portfolio/presentacion-recruiters.pptx) · [Guion de entrevista](docs/portfolio/entrevista.md) · [Demo local](docs/portfolio/demo.md) · [Borrador de LinkedIn](docs/portfolio/linkedin-borrador.md)
 
 ## Siguiente paso
 
-La difusión pública y la publicación en LinkedIn siguen pendientes de la autorización y de verificar la publicación de las referencias saneadas. Los resultados anteriores de pruebas documentan el mismo código de aplicación en Docker.
+La preparación de la fase 21 queda completa. La difusión profesional y la publicación en LinkedIn requieren autorización expresa.
