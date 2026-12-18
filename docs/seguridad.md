@@ -44,10 +44,14 @@ Para revocarlo, asigna false en la misma cuenta. Las solicitudes posteriores req
 - En producción configura `APP_URL` con el dominio canónico HTTPS, `APP_ENV=production` y `APP_DEBUG=false`. Mantén las cookies seguras y configura el proxy de confianza de acuerdo con la topología real.
 - Docker de desarrollo captura el correo en Mailpit. Fuera de Docker, log sigue siendo el valor de la plantilla local. Protege el buzón y los registros de desarrollo, porque los enlaces de recuperación incluyen tokens de un solo uso. En producción, la recuperación requiere un transporte autorizado y excluye log, array y Mailpit, así como el failover preconfigurado que escribe en el registro.
 - Los seeders de demostración se reservan al desarrollo y las pruebas. Las cuentas nuevas de demostración se generan con contraseñas aleatorias. Si una base antigua contiene cuentas de demostración, revisa y rota sus credenciales antes de reutilizarla.
-- Las pruebas de esta fase usaron una base aislada y datos ficticios. El cierre del riesgo histórico y el estado de publicación se recogen en `PROGRESS.md`.
+- Las pruebas de esta fase usaron una base aislada y datos ficticios. El cierre del riesgo histórico se describe en [Historial saneado y alcance de la verificación](#historial-saneado-y-alcance-de-la-verificación).
 
 ## Auditoría de dependencias
 
-La auditoría de Composer detectó 28 avisos en siete paquetes al publicar la documentación de la fase 20. El ajuste selectivo del bloqueo instala Guzzle 7.19.1 y PSR-7 2.13.8, junto con los seis componentes afectados de Symfony 8.2.2 (ErrorHandler, HttpFoundation, HttpKernel, Mailer, Mime y Routing). La auditoría local del bloqueo corregido devolvió cero avisos. [Historial de comprobaciones](../PROGRESS.md#fase-20--documentación-y-preparación-del-portfolio)
+La auditoría de Composer detectó 28 avisos en siete paquetes al publicar la documentación de la fase 20. El ajuste selectivo del bloqueo instala Guzzle 7.19.1 y PSR-7 2.13.8, junto con los seis componentes afectados de Symfony 8.2.2 (ErrorHandler, HttpFoundation, HttpKernel, Mailer, Mime y Routing). La auditoría local del bloqueo corregido devolvió cero avisos. [Auditorías y pruebas en main](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/50239639090)
 
-El cambio de contraseña de la cuenta histórica de Google revocó las contraseñas de aplicación anteriores. El entorno XAMPP quedó retirado del uso operativo y Docker conserva Mailpit. El historial saneado se publicó y verificó en las dos ramas anunciadas. Gitleaks y las auditorías de dependencias pasaron en la ejecución del historial publicado. [Validación de CI](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/49995171908)
+## Historial saneado y alcance de la verificación
+
+El cambio de contraseña de la cuenta histórica de Google revocó las contraseñas de aplicación anteriores. El entorno XAMPP quedó retirado del uso operativo y Docker conserva Mailpit. El historial saneado se publicó y verificó en las dos ramas anunciadas y la modernización se integró en main. Gitleaks y las auditorías de dependencias pasaron en la ejecución del historial publicado. [Validación de CI](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/49995171908)
+
+La comprobación cubre los commits alcanzables desde las referencias anunciadas al publicar el saneamiento. Las cachés, referencias internas, copias privadas y clones de terceros quedan fuera de ese alcance.

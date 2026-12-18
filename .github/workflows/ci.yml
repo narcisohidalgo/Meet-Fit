@@ -62,8 +62,7 @@ jobs:
               estilo="$BASE_PR"
             fi
             if git diff --quiet "$BASE_PR" HEAD -- . \
-              ':(exclude)AGENTS.md' ':(exclude)PROGRESS.md' \
-              ':(exclude)README.md' ':(exclude)ROADMAP.md' ':(exclude,glob)docs/**/*.md'; then
+              ':(exclude)README.md' ':(exclude,glob)docs/**/*.md'; then
               completo=false
             fi
           fi
