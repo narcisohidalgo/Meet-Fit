@@ -34,17 +34,44 @@ Capturas de la aplicación en Docker con datos ficticios. El catálogo móvil mu
 
 ## Arranque con Docker
 
-Necesitas Git y Docker Compose con motor Linux y soporte para `up --wait`. Desde un entorno nuevo, clona `main` y ejecuta Compose. Si ya tienes un clon saneado actualizado a `main`, basta con ejecutar Compose desde su raíz.
+Meet&Fit dispone de un entorno reproducible mediante Docker Compose, que permite ejecutar la aplicación sin instalar PHP, Composer, Node.js ni MySQL directamente en el equipo.
+
+### Requisitos previos
+
+- Git.
+- Docker con Docker Compose y motor Linux.
+
+### Instalación y ejecución
 
 ```sh
-git clone --branch main https://github.com/narcisohidalgo/Meet-Fit.git Meet-Fit
+git clone --branch main https://github.com/narcisohidalgo/Meet-Fit.git
 cd Meet-Fit
 docker compose --env-file .env.example up --build -d --wait --wait-timeout 180
 ```
 
-Abre la [aplicación](http://localhost:8000), [Swagger UI](http://localhost:8000/api/documentacion) o el [buzón de Mailpit](http://localhost:8025). El primer arranque instala desde los archivos de bloqueo, compila Vite, genera las credenciales locales y aplica las migraciones. Una base vacía recibe tres actividades de demostración. Crea una cuenta ficticia con un correo del dominio `.test` para reservar una plaza.
+Durante el primer arranque, Docker instala las dependencias, compila los recursos frontend, genera las credenciales locales, ejecuta las migraciones y carga los datos de demostración en una base de datos vacía.
 
-Para detener el entorno conservando los datos, ejecuta `docker compose --env-file .env.example down`. La guía explica los volúmenes, el aislamiento entre instalaciones y cómo desactivar los ejemplos. [Guía de Docker](docs/docker.md)
+### Acceso a los servicios
+
+Una vez iniciados los contenedores, los servicios estarán disponibles en las siguientes direcciones locales:
+
+| Servicio | Dirección |
+|---|---|
+| Aplicación web | `http://localhost:8000` |
+| Swagger UI | `http://localhost:8000/api/documentacion` |
+| Mailpit | `http://localhost:8025` |
+
+Mailpit permite consultar los correos generados por la aplicación sin necesidad de configurar una cuenta SMTP externa.
+
+### Detener la aplicación
+
+```sh
+docker compose --env-file .env.example down
+```
+
+Este comando detiene los servicios conservando los datos almacenados en los volúmenes de Docker.
+
+Para consultar opciones de configuración, persistencia de datos y resolución de incidencias, accede a la [guía de Docker](docs/docker.md).
 
 ## Arquitectura
 
