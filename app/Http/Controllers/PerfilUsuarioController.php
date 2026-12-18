@@ -2,63 +2,38 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ActualizarPerfilRequest;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 
 class PerfilUsuarioController extends Controller
 {
-      public function mostrarPerfil()
+    public function mostrarPerfil(Request $request): View
     {
-        $usuario = Auth::user();
-        return view('perfil', ['usuario' => $usuario]);
+        return view('perfil', ['usuario' => $request->user()]);
     }
 
-
-
-    public function modificarPerfil(Request $request)
+    public function modificarPerfil(ActualizarPerfilRequest $request): RedirectResponse
     {
-        $usuario = Auth::user();
-    
-        // Validación de campos
-        $request->validate([
-            'nombre' => 'required|string|max:255',
-            'current_password' => [
-                'required',
-                function ($attribute, $value, $fail) use ($usuario) {
-                    if (!Hash::check($value, $usuario->password)) {
-                        $fail('La contraseña actual es incorrecta.');
-                    }
-                },
-            ],
-            'new_password' => 'nullable|string|min:8|confirmed',
-        ]);
-    
-        // Actualizar nombre
-        $usuario->name = $request->input('nombre');
-    
-        // Actualizar contraseña solo si se proporciona una nueva
-        if ($request->filled('new_password')) {
-            $usuario->password = bcrypt($request->input('new_password'));
+        $usuario = $request->user();
+        $datos = $request->validated();
+
+        if (isset($datos['nombre'])) {
+            $usuario->name = $datos['nombre'];
         }
-    
-        $usuario->save();
-    
-        return redirect()->back()->with('success', 'Perfil actualizado exitosamente.');
+
+        if (array_key_exists('apellidos', $datos)) {
+            $usuario->apellidos = $datos['apellidos'];
+        }
+
+        if (isset($datos['new_password'])) {
+            $usuario->cambiarContrasena($datos['new_password']);
+            $request->session()->regenerate();
+        } else {
+            $usuario->save();
+        }
+
+        return redirect()->route('perfil')->with('success', 'Perfil actualizado exitosamente.');
     }
-
-
-
-        /*
-        $usuario = Auth::user();
-        $usuario->name = $request->input('nombre');
-        $usuario->password = bcrypt($request->input('password'));
-        $usuario->save();
-
-        return redirect()->back()->with('success', 'Perfil actualizado exitosamente.');
-
-        */
-    }
-
+}

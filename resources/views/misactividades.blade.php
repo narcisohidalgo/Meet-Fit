@@ -1,94 +1,51 @@
-@include('includes.header')
-<script>
-    // Obtener la alerta
-    $(document).ready(function() {
-        var alerta = document.getElementById("alerta");
+@include('includes.header', ['tituloPagina' => 'Mis actividades'])
 
-        // Configurar el temporizador para ocultar la alerta después de 2 segundos
-        setTimeout(function() {
-            alerta.style.display = "none";
-        }, 2500);
-    }, );
-</script>
-<div class="misre mt-5">
-    <br><br>
-    <h1><strong>Mis Actividades</strong></h1>
-    <a class="btn btn-secondary btn-md" href="crear">Crear Nueva Actividad</a>
-</div>
-@if (session()->has('success'))
-    <div id="alerta" class="alert alert-success">
-        {{ session('success') }}
+<main id="contenido" tabindex="-1" class="container page-shell">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <h1 class="page-title">Mis actividades</h1>
+        <a class="btn btn-primary" href="{{ route('actividades.crear') }}">Crear actividad</a>
     </div>
-@endif
 
+    @if (session()->has('success'))
+        <p class="alert alert-success" role="status">{{ session('success') }}</p>
+    @endif
 
-<table class="styled-table">
-    <thead>
-        <tr>
-            <th>Hora</th>
-            <th>Dia</th>
-            <th>Actividad</th>
-            <th>Lugar</th>
-            <th>Participantes</th>
-    </thead>
+    @if ($misactividades->isEmpty())
+        <p class="empty-state">Todavía no has organizado ninguna actividad.</p>
+    @else
+        <ul class="activity-grid" role="list">
+            @foreach ($misactividades as $actividad)
+                <li>
+                    <article class="card panel activity-card">
+                        <p class="mb-0 text-body-secondary">{{ $actividad->dia }} · {{ $actividad->hora }}</p>
+                        <h2 class="h5 mt-2">{{ $actividad->actividad->nombre }}</h2>
+                        <p>
+                            {{ $actividad->lugar->nombre }}
+                            @if ($actividad->oculta)
+                                <span class="activity-state waiting d-inline-block ms-1">Oculta del catálogo</span>
+                            @endif
+                        </p>
+                        <p>{{ $actividad->confirmados_count }}{{ $actividad->aforo !== null ? ' / '.$actividad->aforo.' confirmadas' : ' confirmadas' }} · {{ $actividad->en_espera_count }} en espera</p>
 
-    @isset($misactividades)
-
-        @foreach ($misactividades as $actividad)
-            <td>{{ $actividad->hora }}</td>
-            <td>{{ $actividad->dia }}</td>
-            <td>{{ $actividad->actividad->nombre }}</td>
-            <td>{{ $actividad->lugar->nombre }}</td>
-            <td><button class="btn btn-primary btn-ver-participantes" data-actividad-id="{{ $actividad->id }}">Ver</button></td>
-             <!-- Modal -->
-             <div class="modal fade" id="modalParticipantes" tabindex="-1" role="dialog"
-             aria-labelledby="modalParticipantesLabel" aria-hidden="true">
-             <div class="modal-dialog" role="document">
-                 <div class="modal-content">
-                     <div class="modal-header">
-                         <h5 class="modal-title" id="modalParticipantesLabel">Participantes de la Actividad</h5>
-                     </div>
-                     <div class="modal-body" id="modalParticipantesContent">
-                         <!-- Contenido dinámico de participantes se cargará aquí -->
-                     </div>
-                 </div>
-             </div>
-         </div>
-
-            <td><a class="btn btn-secondary btn-md" href="eliminar/id={{ $actividad->id }}">Eliminar</a></td>
-            </tr>
-        @endforeach
-    @endisset
-</table>
-
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        var buttons = document.querySelectorAll('.btn-ver-participantes');
-
-        buttons.forEach(function(button) {
-            button.addEventListener('click', function() {
-                var actividadId = button.getAttribute('data-actividad-id');
-
-                fetch('/obtener-participantes/' + actividadId)
-                    .then(response => response.json())
-                    .then(data => {
-                        var modalBody = document.getElementById(
-                        'modalParticipantesContent');
-                        modalBody.innerHTML = '<li>' + data.participantes.join(
-                            '</li><li>') + '</li>';
-                        $('#modalParticipantes').modal('show');
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                    });
-            });
-        });
-
-        // Cerrar el modal al presionar el botón "Cerrar"
-        $('#modalParticipantes').on('hidden.bs.modal', function() {
-            $(this).find('.modal-body').html(''); // Limpiar el contenido al cerrar el modal
-        });
-    });
-</script>
+                        <div class="activity-actions">
+                            <a class="btn btn-primary" href="{{ route('actividades.participantes', $actividad) }}">Gestionar participantes</a>
+                            <a class="btn btn-outline-primary" href="{{ route('actividades.editar', $actividad) }}">Editar</a>
+                        </div>
+                        <details class="mt-3">
+                            <summary>Eliminar actividad</summary>
+                            <p class="mt-2 mb-2">Se eliminará la actividad y sus inscripciones.</p>
+                            <form method="POST" action="{{ route('eliminar', ['id' => $actividad->id]) }}">
+                                @csrf
+                                @method('DELETE')
+                                <button class="btn btn-outline-danger" type="submit">Confirmar eliminación</button>
+                            </form>
+                        </details>
+                    </article>
+                </li>
+            @endforeach
+        </ul>
+    @endif
+    @include('admin.paginacion', ['pagina' => $misactividades])
+</main>
 
 @include('includes.footer')

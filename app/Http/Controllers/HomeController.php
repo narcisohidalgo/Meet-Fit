@@ -2,9 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Municipio;
-use App\Models\Provincia;
-use Illuminate\Http\Request;
+use Illuminate\Contracts\Support\Renderable;
 
 class HomeController extends Controller
 {
@@ -21,19 +19,10 @@ class HomeController extends Controller
     /**
      * Show the application dashboard.
      *
-     * @return \Illuminate\Contracts\Support\Renderable
+     * @return Renderable
      */
     public function index()
     {
         return view('index');
-    }
-
-    public function prueba()
-    {
-        $m= Municipio::find(1);
-        dd($m->provincia->nombre);
-
-        $p= Provincia::find(29);
-        dd($p->municipios);
     }
 }

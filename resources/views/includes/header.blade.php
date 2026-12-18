@@ -1,103 +1,71 @@
-<!DOCTYPE html>
-<html lang="en">
-
+<!doctype html>
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Meet&Fit</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
-        <link rel="icon" href="{{ asset('img/logodeporte.png') }}" type="image/x-icon"/>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('titulo', $tituloPagina ?? 'Deporte en equipo') · Meet&amp;Fit</title>
+    <link rel="icon" href="{{ asset('img/logodeporte.png') }}">
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
-    <style>
-        .dropdown-menu .dropdown-item:hover {
-            background-color: #3AABD9;
-            /* Cambia el color al pasar el cursor */
-            color: white;
-            /* Cambia el color del texto al pasar el cursor */
-        }
-
-        ul.dropdown-menu.dropdown-menu-end.show{
-            background-color: #f8f9fa !important;
-        }
-
-        li {
-            background-color: #f8f9fa;
-        }
-    </style>
-
 </head>
-
 <body>
-
-    <header>
-        @if (Auth::check())
-            <nav class="nar_navbar navbar navbar-expand-lg bg-body-tertiary fixed-top">
-                <div class="container-fluid">
-                    <a href="index" id="cabecera-img" class="cabecera-img" href="index"><img
-                            src="{{ 'img/logodeporte1.png' }}"></a>
-                    <a class="restaurante navbar-brand">Meet & Fit</a>
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                        <span class="navbar-toggler-icon"></span>
-                    </button>
-                    <div class="collapse navbar-collapse justify-content-end" id="navbarSupportedContent">
-                        <ul class="navbar-nav">
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#"
-                                    role="button" aria-expanded="false">
-                                    {{ Auth::user()->name }}</a>
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li><a class="dropdown-item" id="todasactividades" aria-current="page"
-                                            href="todasactividades">Todas las Actividades</a>
-                                    </li>
-
-                                    <li><a class="dropdown-item" id="misactividades" aria-current="page"
-                                            href="misactividades">Mis Actividades</a>
-                                    </li>
-                                    <li><a class="dropdown-item" id="perfil" aria-current="page" href="perfil">Mi
-                                            perfil</a>
-                                    </li>
-                                    <li><a class="dropdown-item" id="misparticipaciones" aria-current="page"
-                                            href="actividades_usuario">Mis
-                                            Participaciones</a>
-                                    </li>
-                                    <li><a class="dropdown-item" href="{{ route('logout') }}"
-                                            onclick="event.preventDefault();document.getElementById('logout-form').submit()"
-                                            class=""><i class="fa"></i>Cerrar Sesión</a>
-                                        <form id="logout-form" action="{{ route('logout') }}" method="POST"
-                                            style="display: none;">
-                                            {{ csrf_field() }}
-                                        </form>
-                                    </li>
-                                </ul>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header class="site-header">
+    <nav class="navbar navbar-expand-lg container" aria-label="Navegación principal" data-bs-theme="dark">
+        <a class="wordmark" href="{{ url('/') }}" aria-label="Meet &amp; Fit, inicio">
+            <span class="brand-mark" aria-hidden="true"><span class="glyph-arrow"></span></span>
+            Meet<span>&amp;</span>Fit
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal"
+            aria-controls="menu-principal" aria-expanded="false" aria-label="Mostrar u ocultar el menú">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu-principal">
+            <ul class="navbar-nav ms-lg-4 me-lg-auto">
+                <li class="nav-item">
+                    <a @class(['nav-link', 'active' => request()->routeIs('actividades.catalogo', 'filtro')])
+                        href="{{ route('actividades.catalogo') }}"
+                        @if (request()->routeIs('actividades.catalogo', 'filtro')) aria-current="page" @endif>Explorar actividades</a>
+                </li>
+                @auth
+                    <li class="nav-item">
+                        <a @class(['nav-link', 'active' => request()->routeIs('actividades.propias')])
+                            href="{{ route('actividades.propias') }}"
+                            @if (request()->routeIs('actividades.propias')) aria-current="page" @endif>Mis actividades</a>
+                    </li>
+                    <li class="nav-item">
+                        <a @class(['nav-link', 'active' => request()->routeIs('usuario.actividades')])
+                            href="{{ route('usuario.actividades') }}"
+                            @if (request()->routeIs('usuario.actividades')) aria-current="page" @endif>Mis inscripciones</a>
+                    </li>
+                @endauth
+            </ul>
+            @auth
+                <ul class="navbar-nav align-items-lg-center">
+                    <li class="nav-item dropdown">
+                        <button type="button" class="nav-link dropdown-toggle account-trigger" data-bs-toggle="dropdown"
+                            aria-expanded="false">{{ auth()->user()->name }}</button>
+                        <ul class="dropdown-menu dropdown-menu-end" data-bs-theme="light">
+                            <li><a class="dropdown-item" href="{{ route('perfil') }}">Mi perfil</a></li>
+                            @can('administrar')
+                                <li><a class="dropdown-item" href="{{ route('admin.actividades') }}">Administración</a></li>
+                            @endcan
+                            <li>
+                                <form action="{{ route('logout') }}" method="POST">
+                                    @csrf
+                                    <button class="dropdown-item" type="submit">Cerrar sesión</button>
+                                </form>
                             </li>
                         </ul>
-
-                    </div>
-                </div>
-            </nav>
-        @else
-            <nav class="nar_navbar navbar navbar-expand-lg bg-body-tertiary fixed-top">
-                <div class="container-fluid">
-                    <a href="index" id="cabecera-img" class="cabecera-img"><img src="{{ 'img/logodeporte1.png' }}"></a>
-                    <a class="navbar-brand">Meet & Fit</a>
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                        <span class="navbar-toggler-icon"></span>
-                    </button>
-                    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                            <li class="nav-item">
-                                <a class="nav-link active" id="log" aria-current="page" href="login">Iniciar sesión</a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </nav>
-        @endif
-    </header>
+                    </li>
+                    <li class="nav-item"><a class="btn btn-lime" href="{{ route('actividades.crear') }}">Crear actividad</a></li>
+                </ul>
+            @else
+                <ul class="navbar-nav align-items-lg-center">
+                    <li class="nav-item"><a class="nav-link" href="{{ route('login') }}" @if (request()->routeIs('login')) aria-current="page" @endif>Iniciar sesión</a></li>
+                    <li class="nav-item"><a class="btn btn-lime" href="{{ route('register') }}" @if (request()->routeIs('register')) aria-current="page" @endif>Crear cuenta</a></li>
+                </ul>
+            @endauth
+        </div>
+    </nav>
+</header>

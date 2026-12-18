@@ -1,36 +1,24 @@
-@include('includes.header')
+@include('includes.header', ['tituloPagina' => 'Deportes'])
 
-<br><b><br><br><br></b>
-    
+<main id="contenido" tabindex="-1" class="container page-shell">
+    <div class="page-heading">
+        <h1 class="page-title">Deportes</h1>
+        <p>Elige un deporte para consultar las actividades programadas.</p>
+    </div>
 
-<form> 
-
-<div class="form-group">
-    <label for="actividad"> Actividad</label>
-    <select name="actividad">
-        @foreach ($actividades as $actividad)
-            <option value="{{ $actividad->id }}">{{ $actividad->nombre }}</option>
-        @endforeach
-    </select>
-</div>
-
-<div class="form-group">
-    <label for="tipo"> Tipo</label>
-    <select name="tipo">
-        @foreach ($actividades as $m)
-            <option value="">{{ $m->tipo }}</option>
-        @endforeach
-    </select>
-</div>
-
-
-
-<div class="form-btn mt-5 ">
-    <button id="boton" class="btn btn-primary">Crear Actividad</button>
-</div>
-</form>                 
-
-
-
+    <ul class="list-group mb-4">
+        @forelse ($actividades as $actividad)
+            <li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2 py-3">
+                <a href="{{ route('actividades.catalogo', ['actividad_nombre' => $actividad->id]) }}">{{ $actividad->nombre }}</a>
+                <span>{{ $actividad->tipo }}</span>
+            </li>
+        @empty
+            <li class="list-group-item">Todavía no hay deportes en el catálogo.</li>
+        @endforelse
+    </ul>
+    @auth
+        <a class="btn btn-primary" href="{{ route('actividades.crear') }}">Crear actividad</a>
+    @endauth
+</main>
 
 @include('includes.footer')

@@ -18,12 +18,12 @@ class Actividad extends Model
     public function demandadas()
     {
         //Relacion uno a muchos
-        return $this->hasMany(Demandada::class, 'id', 'id_actividad');
+        return $this->hasMany(Demandada::class, 'id_actividad', 'id');
     }
 
     public function actividadeslugares()
     {
         //Relacion uno a muchos
-        return $this->hasMany(ActividadLugar::class, 'id', 'id_act-lugar');
+        return $this->hasMany(ActividadLugar::class, 'id_actividad', 'id');
     }
 }

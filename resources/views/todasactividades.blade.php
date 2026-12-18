@@ -1,193 +1,154 @@
-<!--if user->id in $actividad->participantes:
-boton unido
-else:
-boton unirse
--->
+@include('includes.header', ['tituloPagina' => 'Explorar actividades'])
 
-
-@include('includes.header')
-
-<script>
-    // Obtener la alerta
-    $(document).ready(function() {
-        var alerta = document.getElementById("alerta");
-
-        // Configurar el temporizador para ocultar la alerta después de 2 segundos
-        setTimeout(function() {
-            alerta.style.display = "none";
-        }, 2500);
-    }, );
-</script>
-<div class="misre mt-5">
-    <br><br>
-    <h1><strong>Actividades Disponibles</strong></h1>
-</div>
-@if (session()->has('success'))
-    <div id="alerta" class="alert alert-success">
-        {{ session('success') }}
+<main id="contenido" tabindex="-1" class="container page-shell">
+    <div class="page-heading">
+        <h1 class="page-title">Explorar actividades</h1>
+        <p>Busca un encuentro por deporte, fecha o lugar.</p>
     </div>
-@endif
 
-<form class="formulario" action="{{ route('filtro') }}" method="POST">
-    @csrf
+    @if (session()->has('success'))
+        <p class="alert alert-success" role="status">{{ session('success') }}</p>
+    @endif
+    @if ($errors->any())
+        <div class="alert alert-danger" role="alert">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-    <div class="mb-3">
-    <label for="dia" class="form-label">Día:</label>
-    <input type="date" name="dia" id="dia" class="form-control">
-</div>
+    <form class="panel catalogue-filters" action="{{ route('actividades.catalogo') }}" method="GET" aria-label="Filtros de actividades">
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <label for="q" class="form-label">Deporte, lugar, municipio o provincia</label>
+                <input type="search" name="q" id="q" class="form-control" maxlength="100" value="{{ $filtros['q'] ?? '' }}">
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <label for="actividad_nombre" class="form-label">Deporte</label>
+                <select name="actividad_nombre" id="actividad_nombre" class="form-select">
+                    <option value="">Todos los deportes</option>
+                    @foreach ($actividades as $deporte)
+                        <option value="{{ $deporte->id }}" @selected(($filtros['actividad_nombre'] ?? null) === $deporte->id)>{{ $deporte->nombre }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <label for="provincia_nombre" class="form-label">Provincia</label>
+                <select name="provincia_nombre" id="provincia_nombre" class="form-select">
+                    <option value="">Todas las provincias</option>
+                    @foreach ($provincias as $provincia)
+                        <option value="{{ $provincia }}" @selected(($filtros['provincia_nombre'] ?? null) === $provincia)>{{ $provincia }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
 
-
-<div class="mb-3">
-    <label for="actividad_nombre" class="form-label">Nombre de la Actividad:</label>
-    <select name="actividad_nombre" id="actividad_nombre" class="form-select">
-        <option value="">Selecciona una actividad</option>
-        @foreach ($actividades as $actividad)
-            <option value="{{ $actividad->id }}">{{ $actividad->nombre }}</option>
-        @endforeach
-    </select>
-</div>
-
-
-<div class="mb-3">
-    <label for="provincia_nombre" class="form-label">Provincia</label>
-    <select name="provincia_nombre" id="provincia_nombre" class="form-select">
-        <option value="">Selecciona una provincia</option>
-        @foreach ($provincias as $provincia)
-            <option value="{{ $provincia->nombre }}">{{ $provincia->nombre }}</option>
-        @endforeach
-    </select>
-</div>
-
-<div class="form-btn mt-3 ">
-    <button class="btn btn-primary" type="submit">Filtrar</button>
-</div>
-
-
-</form>
-
-
-<table class="styled-table">
-    <thead>
-        <tr>
-            <th>Hora</th>
-            <th>Dia</th>
-            <th>Actividad</th>
-            <th>Provincia</th>
-            <th>Lugar</th>      
-            <th>Participantes</th>
-        </tr>
-    </thead>
-
-    @isset($todasactividades)
-
-        @foreach ($todasactividades as $actividad)
-        <tr>
-            <td>{{ $actividad->hora }}</td>
-            <td>{{ $actividad->dia }}</td>
-            <td>{{ $actividad->actividad->nombre }}</td>
-            <td>{{ $actividad->lugar->municipio->provincia->nombre }}</td>
-            <td>{{ $actividad->lugar->nombre }}</td>
-         
-
-            <td><button class="btn btn-primary btn-ver-participantes" data-actividad-id="{{ $actividad->id }}">Ver</button>
-            </td>
-
-            <!-- Modal -->
-            <div class="modal fade" id="modalParticipantes" tabindex="-1" role="dialog"
-                aria-labelledby="modalParticipantesLabel" aria-hidden="true">
-                <div class="modal-dialog" role="document">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="modalParticipantesLabel">Participantes de la Actividad</h5>
-                        </div>
-                        <div class="modal-body" id="modalParticipantesContent">
-                            <!-- Contenido dinámico de participantes se cargará aquí -->
-                        </div>
-                    </div>
+        <fieldset class="catalogue-date my-3">
+            <legend>Fecha</legend>
+            <div class="row g-2">
+                <div class="col-sm-4">
+                    <label for="dia" class="form-label">Día exacto</label>
+                    <input type="date" name="dia" id="dia" class="form-control" value="{{ $filtros['dia'] ?? '' }}">
+                </div>
+                <div class="col-sm-4">
+                    <label for="desde" class="form-label">Desde</label>
+                    <input type="date" name="desde" id="desde" class="form-control" value="{{ $filtros['desde'] ?? '' }}">
+                </div>
+                <div class="col-sm-4">
+                    <label for="hasta" class="form-label">Hasta</label>
+                    <input type="date" name="hasta" id="hasta" class="form-control" value="{{ $filtros['hasta'] ?? '' }}">
                 </div>
             </div>
+        </fieldset>
 
-            @if (Auth::check())
-                @if ($actividad->unido == false)
-                    <td><a class="btn btn-secondary btn-md" href="unirse/id={{ $actividad->id }}">Unirse</a></td>
-                @else
-                    <td><a class="btn btn-success">Unido</a></td>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="form-check">
+                <input type="checkbox" name="con_plazas" id="con_plazas" class="form-check-input" value="1" @checked(isset($filtros['con_plazas']))>
+                <label for="con_plazas" class="form-check-label">Solo actividades con plazas libres</label>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                @if ($filtros !== [])
+                    <a class="btn btn-outline-secondary" href="{{ route('actividades.catalogo') }}">Limpiar filtros</a>
                 @endif
-            @else
-                <td><a class="btn btn-secondary btn-md" href="register">Unirse</a></td>
-            @endif
+                <button class="btn btn-primary" type="submit">Buscar actividades</button>
+            </div>
+        </div>
+    </form>
 
+    <section aria-labelledby="resultados-titulo">
+        <h2 id="resultados-titulo" class="h4 mb-3">Resultados</h2>
 
-            </tr>
-        @endforeach
-    @endisset
-</table>
+        @if ($todasactividades->isEmpty())
+            <div class="empty-state">
+                <p class="mb-2">No hay actividades que coincidan en esta página.</p>
+                @if ($filtros !== [])
+                    <a href="{{ route('actividades.catalogo') }}">Ver todas las actividades</a>
+                @endif
+            </div>
+        @else
+            <ul class="activity-grid" role="list">
+                @foreach ($todasactividades as $actividad)
+                    @php($completa = $actividad->aforo !== null && $actividad->confirmados_count >= $actividad->aforo)
+                    <li>
+                        <article class="card panel activity-card">
+                            <p class="mb-0 text-body-secondary">{{ $actividad->dia }} · {{ $actividad->hora }}</p>
+                            <h3 class="h5">{{ $actividad->actividad->nombre }}</h3>
+                            <dl class="activity-meta">
+                                <div><dt>Lugar</dt><dd>{{ $actividad->lugar->nombre }}</dd></div>
+                                <div><dt>Provincia</dt><dd>{{ $actividad->lugar->municipio->provincia->nombre }}</dd></div>
+                                <div><dt>Plazas</dt><dd>{{ $actividad->aforo === null ? 'Sin límite' : max(0, $actividad->aforo - $actividad->confirmados_count).' de '.$actividad->aforo }}</dd></div>
+                            </dl>
 
-<!--
+                            <div class="activity-actions">
+                                @auth
+                                    @if ($actividad->unido)
+                                        <span class="activity-state">Inscripción confirmada</span>
+                                    @elseif ($actividad->en_espera)
+                                        <a class="activity-state waiting" href="{{ route('usuario.actividades') }}">En lista de espera</a>
+                                    @else
+                                        <form method="POST" action="{{ route('unirse', ['id' => $actividad->id]) }}">
+                                            @csrf
+                                            <button class="btn btn-primary" type="submit">{{ $completa ? 'Entrar en lista de espera' : 'Unirse' }}</button>
+                                        </form>
+                                    @endif
 
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        var buttons = document.querySelectorAll('.btn-ver-participantes');
+                                    @if ($actividad->unido || Auth::id() == $actividad->id_users)
+                                        <button class="btn btn-outline-primary" type="button" aria-haspopup="dialog"
+                                            data-participantes-url="{{ route('participantes.json', ['id' => $actividad->id]) }}">Ver participantes</button>
+                                    @endif
+                                @else
+                                    <a class="btn btn-primary" href="{{ route('register') }}">Unirse</a>
+                                @endauth
+                            </div>
+                        </article>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
 
-        buttons.forEach(function(button) {
-            button.addEventListener('click', function() {
-                var actividadId = button.getAttribute('data-actividad-id');
+        @if ($todasactividades->hasPages())
+            <nav class="d-flex flex-wrap justify-content-center align-items-center gap-2 my-3" aria-label="Páginas de actividades">
+                @if ($todasactividades->isEmpty())
+                    <a class="btn btn-outline-primary" href="{{ $todasactividades->url(1) }}">Volver a la primera página</a>
+                @elseif (! $todasactividades->onFirstPage())
+                    <a class="btn btn-outline-primary" rel="prev" href="{{ $todasactividades->previousPageUrl() }}">Anterior</a>
+                @endif
+                <span>Página {{ $todasactividades->currentPage() }}</span>
+                @if ($todasactividades->hasMorePages())
+                    <a class="btn btn-outline-primary" rel="next" href="{{ $todasactividades->nextPageUrl() }}">Siguiente</a>
+                @endif
+            </nav>
+        @endif
+    </section>
 
-                fetch('/obtener-participantes/' + actividadId)
-                    .then(response => response.json())
-                    .then(data => {
-                        var modalBody = document.getElementById(
-                        'modalParticipantesContent');
-                        modalBody.innerHTML = '<ul>' + data.participantes.join(
-                            '</li><li>') + '</li></ul>';
-                        $('#modalParticipantes').modal('show');
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                    });
-            });
-        });
-    });
-</script>
-
--->
-
-
-<!-- SEGUNDO SCRIPT PARA CERRAR EL POPUP  -->
-
-
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        var buttons = document.querySelectorAll('.btn-ver-participantes');
-
-        buttons.forEach(function(button) {
-            button.addEventListener('click', function() {
-                var actividadId = button.getAttribute('data-actividad-id');
-
-                fetch('/obtener-participantes/' + actividadId)
-                    .then(response => response.json())
-                    .then(data => {
-                        var modalBody = document.getElementById(
-                        'modalParticipantesContent');
-                        modalBody.innerHTML = '<li>' + data.participantes.join(
-                            '</li><li>') + '</li>';
-                        $('#modalParticipantes').modal('show');
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                    });
-            });
-        });
-
-        // Cerrar el modal al presionar el botón "Cerrar"
-        $('#modalParticipantes').on('hidden.bs.modal', function() {
-            $(this).find('.modal-body').html(''); // Limpiar el contenido al cerrar el modal
-        });
-    });
-</script>
-
-
-
-
+    @unless ($todasactividades->isEmpty())
+        @include('includes.mapa_actividades')
+    @endunless
+    @auth
+        @include('includes.modal_participantes')
+    @endauth
+</main>
 
 @include('includes.footer')

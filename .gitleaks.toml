@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+targetRules = ["generic-api-key"]
+description = "Clave efímera ficticia del Compose de pruebas"
+condition = "AND"
+paths = ['^compose\.test\.yaml$']
+regexes = ['^meetfit-tests-ephemeral-key-0000$']

@@ -4,15 +4,21 @@ namespace Database\Seeders;
 
 use App\Models\ActividadLugar;
 use Illuminate\Database\Seeder;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Support\Facades\DB;
 
 class ActividadLugarSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        ActividadLugar::factory(10)->create();
+        $pares = DB::table('actividad')
+            ->crossJoin('lugar')
+            ->select('actividad.id as id_actividad', 'lugar.id as id_lugar')
+            ->inRandomOrder()
+            ->limit(10)
+            ->get();
+
+        foreach ($pares as $par) {
+            ActividadLugar::firstOrCreate((array) $par);
+        }
     }
 }

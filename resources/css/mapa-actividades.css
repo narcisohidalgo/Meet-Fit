@@ -1,0 +1,9 @@
+.mapa-actividades {
+    width: 100%;
+    height: clamp(16rem, 55vh, 30rem);
+    isolation: isolate;
+}
+
+[data-controles-mapa][hidden] {
+    display: none !important;
+}

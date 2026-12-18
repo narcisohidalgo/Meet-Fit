@@ -1,0 +1,137 @@
+name: Integración continua
+
+on:
+  push:
+    branches: [main, feature/modernization]
+  pull_request:
+    branches: [main, feature/modernization]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meetfit-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Verificar Meet&Fit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      COMPOSE_ENV_FILES: .env.example
+      COMPOSE_FILE: compose.test.yaml
+      COMPOSE_PROJECT_NAME: meetfit-ci-${{ github.run_id }}-${{ github.run_attempt }}
+
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Determinar el alcance
+        id: alcance
+        env:
+          EVENTO: ${{ github.event_name }}
+          BASE_PR: ${{ github.event.pull_request.base.sha }}
+          # El historial acumulado cubre también las ejecuciones canceladas.
+          BASE_HISTORIAL: 6b22e4afb67f242c9972669d0c15e8cd8808b3bc
+          # El estilo incremental parte del cierre de la fase 17.
+          BASE_ESTILO: 7862cedf46c488560f3662c05e73d635419dc9a3
+        run: |
+          historial=HEAD
+          estilo=
+          completo=true
+
+          if git merge-base --is-ancestor "$BASE_HISTORIAL" HEAD; then
+            historial="$BASE_HISTORIAL..HEAD"
+          fi
+          if git merge-base --is-ancestor "$BASE_ESTILO" HEAD; then
+            estilo="$BASE_ESTILO"
+          fi
+
+          if [[ "$EVENTO" == pull_request && "$BASE_PR" =~ ^[0-9a-f]{40}$ ]] &&
+            git merge-base --is-ancestor "$BASE_PR" HEAD; then
+            historial="$BASE_PR..HEAD"
+            if [[ -z "$estilo" ]] || git merge-base --is-ancestor "$estilo" "$BASE_PR"; then
+              estilo="$BASE_PR"
+            fi
+            if git diff --quiet "$BASE_PR" HEAD -- . \
+              ':(exclude)AGENTS.md' ':(exclude)PROGRESS.md' \
+              ':(exclude)README.md' ':(exclude)ROADMAP.md' ':(exclude,glob)docs/**/*.md'; then
+              completo=false
+            fi
+          fi
+
+          printf 'historial=%s\nestilo=%s\ncompleto=%s\n' "$historial" "$estilo" "$completo" >> "$GITHUB_OUTPUT"
+
+      - name: Validar el workflow
+        run: |
+          docker run --rm --network none -v "$PWD:/repo:ro" -w /repo \
+            rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 \
+            .github/workflows/ci.yml
+
+      - name: Comprobar la protección del entorno y escanear secretos
+        env:
+          HISTORIAL: ${{ steps.alcance.outputs.historial }}
+        run: |
+          git check-ignore --quiet -- .env
+          entornos=$(git ls-files -- '*.env' '*.env.*' ':(exclude,top).env.example')
+          if [[ -n "$entornos" ]]; then
+            echo 'Se han versionado archivos de entorno fuera de la plantilla.'
+            exit 1
+          fi
+          docker run --rm --network none -v "$PWD:/repo:ro" \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git --no-banner --redact=100 --config /repo/.gitleaks.toml \
+            --log-opts="--diff-merges=first-parent $HISTORIAL" /repo
+
+      - name: Validar Compose, instalar dependencias y compilar Vite
+        if: steps.alcance.outputs.completo == 'true'
+        run: |
+          docker compose -f compose.yaml config --quiet
+          docker compose up --build -d --wait --wait-timeout 180 app
+
+      - name: Validar el manifiesto PHP y el estilo
+        if: steps.alcance.outputs.completo == 'true'
+        env:
+          BASE_ESTILO: ${{ steps.alcance.outputs.estilo }}
+        run: |
+          docker compose exec -T app composer validate --strict --no-check-publish
+          archivos=()
+          if [[ -n "$BASE_ESTILO" ]]; then
+            git diff --name-only --diff-filter=ACMR -z "$BASE_ESTILO" HEAD -- '*.php' \
+              ':(exclude,glob)**/*.blade.php' ':(exclude)app/Actions/**' \
+              ':(exclude)app/Http/Requests/**' ':(exclude)app/Http/Resources/**' \
+              ':(exclude)tests/**' > "$RUNNER_TEMP/meetfit-php.z"
+            mapfile -d '' -t archivos < "$RUNNER_TEMP/meetfit-php.z"
+          fi
+          docker compose exec -T app php vendor/bin/pint --test -- \
+            app/Actions app/Http/Requests app/Http/Resources tests "${archivos[@]}"
+
+      - name: Auditar las dependencias y validar OpenAPI
+        if: steps.alcance.outputs.completo == 'true'
+        run: |
+          docker compose exec -T app composer audit --locked
+          docker compose run --rm --no-deps assets sh -ec '
+            npm audit --audit-level=moderate
+            npm exec --yes --package @redocly/cli@2.93.0 -- redocly lint resources/openapi/v1.json --extends minimal
+          '
+
+      - name: Ejecutar PHPUnit
+        if: steps.alcance.outputs.completo == 'true'
+        run: docker compose exec -T app php artisan test --do-not-cache-result --fail-on-warning --fail-on-deprecation
+
+      - name: Ejecutar E2E con Chromium
+        if: steps.alcance.outputs.completo == 'true'
+        run: docker compose run --rm --no-deps e2e
+
+      - name: Retirar los servicios de pruebas
+        if: always() && steps.alcance.outputs.completo == 'true'
+        run: docker compose down

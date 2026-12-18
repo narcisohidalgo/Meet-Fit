@@ -1,15 +1,26 @@
 {
     "private": true,
+    "type": "module",
+    "scarfSettings": {
+        "enabled": false
+    },
     "scripts": {
         "dev": "vite",
-        "build": "vite build"
+        "build": "vite build",
+        "test:e2e": "playwright test"
     },
     "devDependencies": {
-        "@popperjs/core": "^2.11.6",
-        "axios": "^1.1.2",
-        "bootstrap": "^5.2.3",
-        "laravel-vite-plugin": "^0.7.2",
-        "sass": "^1.56.1",
-        "vite": "^4.0.0"
+        "@playwright/test": "1.66.0",
+        "@popperjs/core": "^2.11.8",
+        "axios": "^1.22.0",
+        "bootstrap": "^5.3.9",
+        "jquery": "^4.1.0",
+        "laravel-vite-plugin": "^3.2.1",
+        "sass": "^1.109.0",
+        "vite": "^8.4.2"
+    },
+    "dependencies": {
+        "leaflet": "1.9.4",
+        "swagger-ui-dist": "5.36.0"
     }
 }

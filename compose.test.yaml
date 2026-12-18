@@ -1,0 +1,115 @@
+name: meetfit-tests
+
+services:
+  app:
+    build:
+      context: ./docker/php
+      target: tests
+    working_dir: /app
+    command:
+      - sh
+      - -ec
+      - |
+        composer install --no-interaction --prefer-dist --no-progress &&
+        php artisan migrate --force &&
+        php artisan db:seed --class='Tests\Fixtures\EscenariosE2E' --force &&
+        exec php artisan serve --host=0.0.0.0 --port=8000 --no-reload
+    environment:
+      APP_ENV: testing
+      APP_DEBUG: "false"
+      APP_URL: http://localhost:8000
+      APP_KEY: meetfit-tests-ephemeral-key-0000
+      DB_CONNECTION: mysql
+      DB_URL: ""
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_DATABASE: meetfit_test_suite
+      DB_USERNAME: meetfit_test
+      DB_PASSWORD: test-only-db
+      MAIL_MAILER: mailpit
+      MAIL_FROM_ADDRESS: avisos@meetfit.test
+      CACHE_DRIVER: array
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+      MEETFIT_TEST_CONCURRENCIA: "1"
+      MEETFIT_TEST_MAILPIT: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+      assets:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, php, -r, "exit(file_get_contents('http://127.0.0.1:8000/') === false ? 1 : 0);"]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+    volumes:
+      - .:/app
+      - ./.env.example:/app/.env:ro
+      - ./.env.example:/app/.env.testing:ro
+      - php_vendor:/app/vendor
+      - vite_build:/app/public/build:ro
+      - app_storage:/app/storage
+      - bootstrap_cache:/app/bootstrap/cache
+
+  assets:
+    image: node:24.24.0-bookworm-slim
+    working_dir: /app
+    command: [sh, -ec, "npm ci --no-audit --no-fund && npm run build"]
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+      - vite_build:/app/public/build
+
+  db:
+    image: mysql:8.4.13.1
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
+    environment:
+      MYSQL_DATABASE: meetfit_test_suite
+      MYSQL_USER: meetfit_test
+      MYSQL_PASSWORD: test-only-db
+      MYSQL_ROOT_PASSWORD: test-only-root
+    healthcheck:
+      test: [CMD, mysqladmin, ping, --host=127.0.0.1, --silent]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+    tmpfs:
+      - /var/lib/mysql
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    environment:
+      MP_ALLOWED_HOSTS: mailpit
+      MP_DISABLE_VERSION_CHECK: "true"
+    healthcheck:
+      test: [CMD, /mailpit, readyz]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  e2e:
+    image: mcr.microsoft.com/playwright:v1.66.0-noble
+    profiles: [e2e]
+    working_dir: /app
+    init: true
+    user: pwuser
+    network_mode: service:app
+    shm_size: 256mb
+    command: [npm, run, test:e2e]
+    depends_on:
+      app:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules:ro
+
+volumes:
+  php_vendor:
+  vite_build:
+  node_modules:
+  app_storage:
+  bootstrap_cache:

@@ -1,0 +1,111 @@
+services:
+  secretos:
+    image: php:8.5.13-cli-bookworm
+    command: [php, /usr/local/lib/meetfit-secretos.php]
+    network_mode: none
+    read_only: true
+    volumes:
+      - ./docker/php/inicializar-secretos.php:/usr/local/lib/meetfit-secretos.php:ro
+      - clave_app:/run/meetfit/app
+      - clave_mysql:/run/meetfit/mysql
+      - clave_mysql_root:/run/meetfit/root
+      - mysql_data:/data:ro
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: local
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    environment:
+      APP_NAME: Meet&Fit
+      APP_ENV: local
+      APP_DEBUG: "false"
+      APP_URL: "http://localhost:${MEETFIT_HTTP_PORT:-8000}"
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_DATABASE: meetfit
+      DB_USERNAME: meetfit
+      MEETFIT_DEMO: "${MEETFIT_DEMO:-1}"
+      MAIL_MAILER: mailpit
+      MAIL_FROM_ADDRESS: avisos@meetfit.test
+      MAIL_FROM_NAME: Meet&Fit
+    ports:
+      - "127.0.0.1:${MEETFIT_HTTP_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, php, -r, "exit(@file_get_contents('http://localhost:8000/todasactividades', false, stream_context_create(['http' => ['timeout' => 3]])) === false ? 1 : 0);"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    networks:
+      - datos
+      - correo
+    volumes:
+      - clave_app:/run/meetfit/app:ro
+      - clave_mysql:/run/meetfit/mysql:ro
+      - app_storage:/app/storage
+
+  db:
+    image: mysql:8.4.13.1
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
+    depends_on:
+      secretos:
+        condition: service_completed_successfully
+    environment:
+      MYSQL_DATABASE: meetfit
+      MYSQL_USER: meetfit
+      MYSQL_PASSWORD_FILE: /run/meetfit/mysql/password
+      MYSQL_ROOT_PASSWORD_FILE: /run/meetfit/root/password
+    healthcheck:
+      test: [CMD, mysqladmin, ping, --host=127.0.0.1, --silent]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+    networks:
+      - datos
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - clave_mysql:/run/meetfit/mysql:ro
+      - clave_mysql_root:/run/meetfit/root:ro
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    environment:
+      MP_ALLOWED_HOSTS: localhost,127.0.0.1,mailpit
+      MP_DISABLE_VERSION_CHECK: "true"
+      MP_BLOCK_REMOTE_CSS_AND_FONTS: "true"
+    ports:
+      - "127.0.0.1:${MEETFIT_MAILPIT_PORT:-8025}:8025"
+    healthcheck:
+      test: [CMD, /mailpit, readyz]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks:
+      - correo
+
+networks:
+  datos:
+    internal: true
+  correo:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  app_storage:
+  clave_app:
+  clave_mysql:
+  clave_mysql_root:

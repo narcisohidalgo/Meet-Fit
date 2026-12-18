@@ -1,14 +1,18 @@
-// Fonts
-@import url('https://fonts.bunny.net/css?family=Nunito');
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300&display=swap');
+@use 'sass:meta';
 
-// Variables
-@import 'variables';
-@import 'cabecera';
-@import 'index';
-@import 'style.scss';
-@import 'banner.scss';
-@import 'keyframes.scss';
+@include meta.load-css('bootstrap/scss/bootstrap', $with: (
+    'primary': #29533c,
+    'secondary': #47584b,
+    'success': #2c6847,
+    'danger': #a62836,
+    'body-bg': #f5f6ef,
+    'body-color': #19231b,
+    'link-color': #28563b,
+    'border-color': #d3ddce,
+    'input-border-color': #748578,
+    'input-bg': #fff,
+    'form-select-bg': #fff,
+    'input-color': #19231b,
+));
 
-// Bootstrap
-@import 'bootstrap/scss/bootstrap';
+@include meta.load-css('meetfit');
