@@ -1,6 +1,8 @@
 # Meet&Fit
 
-Aplicación web para organizar actividades deportivas, encontrar planes y reservar plaza. El proyecto moderniza una aplicación Laravel existente y reúne en un mismo flujo el catálogo público, la gestión de aforo y una API REST documentada.
+Meet&Fit es una plataforma web para descubrir, organizar y participar en actividades deportivas en grupo. Permite buscar actividades por deporte, ubicación y disponibilidad, organizar encuentros, reservar plazas y gestionar aforos y listas de espera.
+
+La aplicación incorpora gestión de usuarios, mapas interactivos, notificaciones por correo electrónico, un panel de administración y una API REST documentada.
 
 ![Portada de Meet&Fit con el acceso al catálogo de actividades](docs/capturas/portada.jpg)
 
