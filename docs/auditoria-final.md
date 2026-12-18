@@ -45,7 +45,3 @@ Con las credenciales revocadas o retiradas y sin una referencia pública residua
 - El PR #1 se integró en `main` mediante un commit de merge que conserva el historial saneado. El árbol integrado coincide con el de la rama revisada. [PR #1](https://github.com/narcisohidalgo/Meet-Fit/pull/1)
 - GitHub Actions pasó en `main`, incluidas las auditorías de dependencias, OpenAPI, PHPUnit y Chromium. [Validación de main](https://github.com/narcisohidalgo/Meet-Fit/actions/runs/50237244068)
 - El titular confirmó que detuvo las compilaciones automáticas de Netlify y configuró sus registros como privados. Los controles externos anteriores informaban de fallos de despliegue. Antes de integrar se comprobó que GitHub no exigía esos controles para `main`.
-
-## Riesgos residuales
-
-Los avisos de obsolescencia de Sass y las diferencias históricas de estilo identificadas en la fase 18 siguen siendo deuda de mantenimiento. El 94,68 % de cobertura de líneas corresponde a la medición de la fase 16. Docker y Mailpit se validaron como entorno local. Un despliegue público requerirá una decisión específica sobre alojamiento, HTTPS, correo y operación. La publicación profesional en LinkedIn queda pendiente de autorización expresa.
