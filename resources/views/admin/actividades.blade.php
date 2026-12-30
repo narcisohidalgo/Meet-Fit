@@ -39,7 +39,7 @@
                     <tr>
                         <td>{{ $actividad->id }}</td>
                         <td>{{ $actividad->actividad->nombre }}</td>
-                        <td>{{ $actividad->dia }} · {{ $actividad->hora }}<br>{{ $actividad->lugar->nombre }}</td>
+                        <td>{{ \App\Support\FechaActividad::horario($actividad->dia, $actividad->hora) }}<br>{{ $actividad->lugar->nombre }}</td>
                         <td>{{ $actividad->usuario->name }}</td>
                         <td>{{ $actividad->confirmados_count }} confirmadas · {{ $actividad->en_espera_count }} en espera</td>
                         <td>{{ $actividad->oculta ? 'Oculta' : 'Publicada' }}</td>

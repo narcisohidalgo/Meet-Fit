@@ -9,8 +9,11 @@
     <h1>{{ $asunto }}</h1>
     <p>Hola, {{ $nombre }}.</p>
     <p><strong>{{ $actividad }}</strong></p>
+    @if ($detalle)
+        <p>{{ $detalle }}</p>
+    @endif
     <p>{{ $mensaje }}</p>
-    <p><a href="{{ $url }}">Ver mis inscripciones</a></p>
+    <p><a href="{{ $url }}">{{ $accion }}</a></p>
     <p>Meet&amp;Fit</p>
 </body>
 </html>

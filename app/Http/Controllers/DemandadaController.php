@@ -48,14 +48,14 @@ class DemandadaController extends Controller
 
     public function actualizar(GuardarActividadRequest $request, Demandada $actividadProgramada, GestionarInscripciones $inscripciones): RedirectResponse
     {
-        $inscripciones->actualizarActividad($actividadProgramada, $request->datosActividad());
+        $inscripciones->actualizarActividad($actividadProgramada, $request->datosActividad(), conservarSegundos: true);
 
         return redirect()->route('actividades.propias')->with('success', 'Actividad actualizada correctamente');
     }
 
-    public function eliminarActividad(Request $request, string $id): RedirectResponse
+    public function eliminarActividad(Request $request, string $id, GestionarInscripciones $inscripciones): RedirectResponse
     {
-        $request->user()->demandadas()->findOrFail($id)->delete();
+        $inscripciones->cancelarActividad($request->user(), $id);
 
         return redirect('/misactividades')->with('success', 'Actividad eliminada correctamente');
     }
@@ -85,7 +85,7 @@ class DemandadaController extends Controller
                 'municipio' => $municipioId,
                 'lugar' => $lugarId,
                 'dia' => is_string($dia) ? FechaActividad::normalizar($dia) : null,
-                'hora' => is_string($hora) ? $hora : '',
+                'hora' => is_string($hora) ? FechaActividad::horaMinutos($hora) : null,
                 'aforo' => is_scalar($aforo) ? $aforo : '',
             ],
         ]);

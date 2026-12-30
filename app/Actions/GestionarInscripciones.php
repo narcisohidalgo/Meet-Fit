@@ -8,6 +8,7 @@ use App\Models\Demandada;
 use App\Models\ModeracionActividad;
 use App\Models\User;
 use App\Notifications\EstadoInscripcionNotification;
+use App\Support\FechaActividad;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
@@ -55,9 +56,9 @@ final class GestionarInscripciones
         }, 3);
     }
 
-    public function actualizarActividad(Demandada $actividad, array $datos): void
+    public function actualizarActividad(Demandada $actividad, array $datos, bool $conservarSegundos = false): void
     {
-        DB::transaction(function () use ($actividad, $datos): void {
+        DB::transaction(function () use ($actividad, $datos, $conservarSegundos): void {
             $actual = $this->bloquear($actividad);
 
             if (isset($datos['aforo']) && (int) $datos['aforo'] < $this->ocupadas($actual)) {
@@ -66,8 +67,35 @@ final class GestionarInscripciones
                 ]);
             }
 
+            // El formulario web solo muestra minutos. La API puede reemplazar la hora completa.
+            if ($conservarSegundos && $datos['hora'] === FechaActividad::horaMinutos($actual->hora)) {
+                unset($datos['hora']);
+            }
+
             $actual->update($datos);
             $this->promover($actual);
+        }, 3);
+    }
+
+    public function cancelarActividad(User $organizador, string $id): void
+    {
+        DB::transaction(function () use ($organizador, $id): void {
+            $actividad = $organizador->demandadas()->lockForUpdate()->findOrFail($id);
+
+            // La eliminación en cascada borra las dos listas. Cada cuenta recibe un único aviso.
+            $destinatarios = User::query()
+                ->whereIn('id', $actividad->participantes()->select('id_users'))
+                ->get(['id', 'name', 'email']);
+
+            if ($destinatarios->isNotEmpty()) {
+                $actividad->load('actividad', 'lugar');
+            }
+
+            abort_unless($actividad->delete(), 500);
+
+            foreach ($destinatarios as $usuario) {
+                $this->notificar($actividad, $usuario, AvisoInscripcion::Cancelada);
+            }
         }, 3);
     }
 
@@ -137,7 +165,12 @@ final class GestionarInscripciones
     {
         DB::afterCommit(function () use ($actividad, $usuario, $aviso): void {
             try {
-                $usuario->notify(new EstadoInscripcionNotification($aviso, $actividad->actividad->nombre));
+                $usuario->notify(new EstadoInscripcionNotification(
+                    $aviso,
+                    $actividad->actividad->nombre,
+                    FechaActividad::horario($actividad->dia, $actividad->hora),
+                    $actividad->lugar->nombre,
+                ));
             } catch (Throwable $error) {
                 Log::warning('No se pudo enviar un aviso de inscripción.', [
                     'aviso' => $aviso->name,

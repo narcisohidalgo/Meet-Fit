@@ -28,7 +28,7 @@ class GuardarActividadRequest extends FormRequest
                     $fallar('Indica una fecha válida.');
                 }
             }],
-            'hora' => ['required', 'date_format:H:i,H:i:s'],
+            'hora' => ['required', $this->is('api/v1/*') ? 'date_format:H:i,H:i:s' : 'date_format:H:i'],
             'actividad' => ['required', 'integer', 'exists:actividad,id'],
             'provincia' => ['nullable', 'integer', 'exists:provincia,id'],
             'municipio' => ['nullable', 'integer', 'exists:municipio,id'],

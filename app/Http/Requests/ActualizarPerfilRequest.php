@@ -23,11 +23,4 @@ class ActualizarPerfilRequest extends FormRequest
             'new_password' => ['required_if:seccion,contrasena', 'nullable', 'confirmed', Password::defaults()],
         ];
     }
-
-    public function messages(): array
-    {
-        return [
-            'current_password.current_password' => 'La contraseña actual es incorrecta.',
-        ];
-    }
 }

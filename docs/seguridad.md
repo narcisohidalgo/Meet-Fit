@@ -29,15 +29,35 @@ El panel en /admin muestra actividades, cuentas e historial. El listado de cuent
 
 Ocultar retira la actividad del catálogo y del mapa y pausa las nuevas inscripciones y promociones. Conserva las plazas confirmadas y permite las bajas. Restaurar reactiva el catálogo y aplica la lista de espera por orden de alta según el aforo. El cambio y el historial se guardan en la misma transacción, bajo el bloqueo de la actividad. El historial conserva fecha, identificadores, acción y motivo incluso si el organizador elimina la actividad.
 
-Después de aplicar la migración, ninguna cuenta tiene acceso administrativo por defecto. El campo histórico `tipo` no concede permisos. Tras autorizar a una cuenta existente, el operador puede conceder el permiso desde una consola de Laravel en el entorno correspondiente.
+No hay administradores predeterminados. El campo histórico `tipo` no concede acceso. Solo un operador autorizado debe cambiar el permiso de una cuenta existente. Comprueba el entorno y la identidad de la cuenta antes de guardar. Usa el mismo proyecto y archivo de variables que al [arrancar Docker](docker.md).
+
+```sh
+docker compose --env-file .env.example exec -e HOME=/tmp -e XDG_CONFIG_HOME=/tmp -e XDG_DATA_HOME=/tmp app meetfit php artisan tinker
+```
+
+En Tinker, sustituye el correo ficticio por el de la cuenta autorizada. `sole()` exige una única coincidencia. Si falla, detente. Para **conceder** acceso, ejecuta este bloque y comprueba que devuelve `true`.
 
 ```php
 $cuenta = \App\Models\User::where('email', 'cuenta-autorizada@example.test')->sole();
 $cuenta->es_administrador = true;
-$cuenta->save();
+$cuenta->saveOrFail();
+$cuenta->refresh()->es_administrador;
 ```
 
-Para revocarlo, asigna false en la misma cuenta. Las solicitudes posteriores requieren el permiso vigente. La concesión y la revocación se gestionan desde la consola por un operador autorizado.
+Para **revocar** acceso, ejecuta este otro bloque y comprueba que devuelve `false`.
+
+```php
+$cuenta = \App\Models\User::where('email', 'cuenta-autorizada@example.test')->sole();
+$cuenta->es_administrador = false;
+$cuenta->saveOrFail();
+$cuenta->refresh()->es_administrador;
+```
+
+Sal con `exit`. La siguiente petición a `/admin` comprueba el permiso vigente. Las variables de la consola solo redirigen los archivos de PsySH a `/tmp` y mantienen el sistema raíz de solo lectura.
+
+## Cancelación de actividades
+
+Al eliminar una actividad, el organizador cancela tanto las plazas confirmadas como las solicitudes en espera. Tras confirmar la transacción se envía un correo individual por cuenta. Un fallo de envío se registra sin el destinatario y se continúa con las demás cuentas. La ocultación temporal por moderación conserva las inscripciones y no envía este aviso.
 
 ## Configuración y datos de desarrollo
 

@@ -93,7 +93,7 @@
                     @php($completa = $actividad->aforo !== null && $actividad->confirmados_count >= $actividad->aforo)
                     <li>
                         <article class="card panel activity-card">
-                            <p class="mb-0 text-body-secondary">{{ $actividad->dia }} · {{ $actividad->hora }}</p>
+                            <p class="mb-0 text-body-secondary">{{ \App\Support\FechaActividad::horario($actividad->dia, $actividad->hora) }}</p>
                             <h3 class="h5">{{ $actividad->actividad->nombre }}</h3>
                             <dl class="activity-meta">
                                 <div><dt>Lugar</dt><dd>{{ $actividad->lugar->nombre }}</dd></div>

@@ -1,0 +1,43 @@
+<?php
+
+return [
+    'required' => 'El campo :attribute es obligatorio.',
+    'required_if' => 'El campo :attribute es obligatorio.',
+    'required_without' => 'El campo :attribute es obligatorio.',
+    'string' => 'El campo :attribute debe ser texto.',
+    'integer' => 'El campo :attribute debe ser un número entero.',
+    'email' => 'Indica un correo electrónico válido.',
+    'unique' => 'Este correo electrónico ya está registrado.',
+    'confirmed' => 'La confirmación de la contraseña no coincide.',
+    'current_password' => 'La contraseña actual es incorrecta.',
+    'prohibited' => 'No se permite modificar el campo :attribute.',
+    'in' => 'Selecciona una opción válida para :attribute.',
+    'exists' => 'Selecciona una opción válida para :attribute.',
+    'date_format' => 'Indica un valor válido para :attribute.',
+    'regex' => 'El formato del campo :attribute no es válido.',
+    'after_or_equal' => 'El campo :attribute debe ser igual o posterior a :date.',
+    'min' => [
+        'string' => 'El campo :attribute debe tener al menos :min caracteres.',
+        'numeric' => 'El campo :attribute debe ser al menos :min.',
+    ],
+    'max' => [
+        'string' => 'El campo :attribute admite hasta :max caracteres.',
+        'numeric' => 'El campo :attribute no puede superar :max.',
+    ],
+    'attributes' => [
+        'name' => 'nombre',
+        'email' => 'correo electrónico',
+        'password' => 'contraseña',
+        'current_password' => 'contraseña actual',
+        'new_password' => 'nueva contraseña',
+        'token' => 'código de recuperación',
+        'seccion' => 'sección',
+        'dia' => 'día',
+        'page' => 'página',
+        'municipio_id' => 'municipio',
+        'provincia_id' => 'provincia',
+        'id_users' => 'organizador',
+        'user_id' => 'usuario',
+        'email_verified_at' => 'verificación del correo',
+    ],
+];

@@ -22,6 +22,17 @@ class Handler extends ExceptionHandler
         'token',
     ];
 
+    // Laravel ya ha separado aquí las redirecciones de autenticación y las respuestas JSON.
+    protected function prepareResponse($request, Throwable $e)
+    {
+        $estado = $e instanceof HttpExceptionInterface ? $e->getStatusCode() : 500;
+        $cabeceras = $e instanceof HttpExceptionInterface ? $e->getHeaders() : [];
+        $mensajes = __('errores');
+        [$titulo, $mensaje] = $mensajes[$estado] ?? $mensajes['general'];
+
+        return response()->view('errors.estado', compact('estado', 'titulo', 'mensaje'), $estado, $cabeceras);
+    }
+
     public function register(): void
     {
         $esApiV1 = fn (Request $request): bool => $request->is('api/v1', 'api/v1/*');

@@ -122,9 +122,55 @@ class FrameworkCompatibilityTest extends TestCase
 
         $usuario = User::where('email', $datos['email'])->sole();
         $this->assertAuthenticatedAs($usuario);
+        $this->assertNull($usuario->apellidos);
         $this->assertNull($usuario->tipo);
         $this->assertFalse($usuario->es_administrador);
         $this->assertTrue(Hash::check('una frase ficticia larga', $usuario->password));
+    }
+
+    public function test_registration_validates_and_persists_the_optional_surname_for_the_owner(): void
+    {
+        $datos = [
+            '_token' => 'fixture-token',
+            'name' => 'Carmen',
+            'email' => 'carmen@example.test',
+            'password' => 'una frase ficticia larga',
+            'password_confirmation' => 'una frase ficticia larga',
+        ];
+        $this->withSession(['_token' => 'fixture-token']);
+        foreach ([['valor'], str_repeat('á', 192)] as $invalido) {
+            $this->post('/register', $datos + ['apellidos' => $invalido])->assertSessionHasErrors('apellidos');
+        }
+        $this->post('/register', $datos + ['apellidos' => '  Ríos Gil  '])->assertRedirect('/home');
+        $this->assertDatabaseHas('users', ['email' => $datos['email'], 'apellidos' => 'Ríos Gil']);
+        $this->get('/perfil')->assertOk()->assertSee('value="Ríos Gil"', false);
+    }
+
+    public function test_spanish_credentials_validation_and_generic_recovery_errors(): void
+    {
+        $usuario = User::factory()->create();
+        $token = ['_token' => 'fixture-token'];
+        $this->withSession($token);
+        $datos = $token + ['email' => $usuario->email, 'password' => 'corta'];
+        $this->post('/login', $datos)->assertSessionHasErrors(['email' => 'El correo o la contraseña son incorrectos.']);
+        $this->post('/register', $datos + ['name' => 'Prueba', 'password_confirmation' => 'corta'])
+            ->assertSessionHasErrors([
+                'email' => 'Este correo electrónico ya está registrado.',
+                'password' => 'El campo contraseña debe tener al menos 12 caracteres.',
+            ]);
+        $clave = ['password' => 'una frase ficticia larga', 'token' => 'invalido'];
+        $this->post('/password/reset', $clave + $datos + ['password_confirmation' => 'otra frase ficticia'])
+            ->assertSessionHasErrors(['password' => 'La confirmación de la contraseña no coincide.']);
+        foreach ([$usuario->email, 'inexistente@example.test'] as $correo) {
+            $this->post('/password/reset', $token + $clave + [
+                'email' => $correo, 'password_confirmation' => $clave['password'],
+            ])->assertSessionHasErrors(['email' => 'El correo o el enlace de recuperación no son válidos. Solicita un nuevo enlace.']);
+        }
+
+        $this->actingAs($usuario)->post('/perfil/modificar', $token + [
+            'seccion' => 'contrasena', 'current_password' => 'password',
+            'new_password' => $clave['password'], 'new_password_confirmation' => 'otra frase ficticia',
+        ])->assertSessionHasErrors(['new_password' => 'La confirmación de la contraseña no coincide.']);
     }
 
     public function test_recovery_displays_the_same_feedback_for_any_email(): void

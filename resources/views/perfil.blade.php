@@ -12,10 +12,6 @@
             <div class="card h-100">
                 <div class="card-body">
                     <h2 class="h4" id="perfil-datos">Datos personales</h2>
-                    <dl>
-                        <dt>Correo de la cuenta</dt>
-                        <dd class="text-break">{{ $usuario->email }}</dd>
-                    </dl>
 
                     <form action="{{ route('perfil.modificar') }}" method="POST">
                         @csrf
@@ -41,6 +37,12 @@
                             @error('apellidos')
                                 <p class="invalid-feedback" id="apellidos-error">{{ $message }}</p>
                             @enderror
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="datos-cuenta" class="form-label">Correo de la cuenta</label>
+                            <input type="email" id="datos-cuenta" name="username" value="{{ $usuario->email }}"
+                                readonly autocomplete="username" class="form-control">
                         </div>
 
                         <div class="mb-3">
@@ -71,6 +73,12 @@
                         <input type="hidden" name="seccion" value="contrasena">
 
                         <div class="mb-3">
+                            <label for="seguridad-cuenta" class="form-label">Correo de la cuenta</label>
+                            <input type="email" id="seguridad-cuenta" name="username" value="{{ $usuario->email }}"
+                                readonly autocomplete="username" class="form-control">
+                        </div>
+
+                        <div class="mb-3">
                             <label for="seguridad-password" class="form-label">Contraseña actual</label>
                             <input type="password" id="seguridad-password" name="current_password"
                                 required autocomplete="current-password"
@@ -89,7 +97,7 @@
                                 autocomplete="new-password" class="form-control @error('new_password') is-invalid @enderror"
                                 aria-describedby="nueva-regla @error('new_password') nueva-error @enderror"
                                 @error('new_password') aria-invalid="true" @enderror>
-                            <p class="form-text" id="nueva-regla">Usa al menos 12 caracteres.</p>
+                            <p class="form-text" id="nueva-regla">{{ __('auth.ayuda') }}</p>
                             @error('new_password')
                                 <p class="invalid-feedback d-block" id="nueva-error">{{ $message }}</p>
                             @enderror
@@ -98,7 +106,7 @@
                         <div class="mb-3">
                             <label for="new_password_confirmation" class="form-label">Confirma la nueva contraseña</label>
                             <input type="password" id="new_password_confirmation" name="new_password_confirmation"
-                                required autocomplete="new-password" class="form-control">
+                                required minlength="12" autocomplete="new-password" class="form-control">
                         </div>
 
                         <button class="btn btn-primary" type="submit">Cambiar contraseña</button>

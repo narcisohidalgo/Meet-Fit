@@ -3,9 +3,10 @@
 Hola, {!! $nombre !!}.
 
 {!! $actividad !!}
+{!! $detalle !!}
 
 {!! $mensaje !!}
 
-Ver mis inscripciones: {!! $url !!}
+{!! $accion !!}: {!! $url !!}
 
 Meet&Fit

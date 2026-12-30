@@ -401,19 +401,22 @@ class ActivityDatabaseTest extends TestCase
     public function test_the_organizer_can_edit_an_activity_without_changing_its_owner_or_registrations(): void
     {
         $actividad = $this->actividad('14-12-2026');
+        $actividad->update(['hora' => '19:30:45']);
         $participante = User::factory()->create();
         $actividad->participantes()->create(['id_users' => $participante->id]);
         $lugar = $actividad->lugar;
 
         $this->actingAs($actividad->usuario)->withSession(['_token' => 'fixture-token'])
             ->get(route('actividades.editar', $actividad))->assertOk()
+            ->assertSee('type="time" step="60" required value="19:30"', false)
+            ->assertDontSee('19:30:45')
             ->assertViewHas('seleccion', fn (array $seleccion) => $seleccion['dia'] === '2026-12-14'
                 && $seleccion['lugar'] === $lugar->id && $seleccion['municipio'] === $lugar->id_municipio);
 
         $this->patch(route('actividades.actualizar', $actividad), [
             '_token' => 'fixture-token',
             'dia' => '2026-12-16',
-            'hora' => '19:30:45',
+            'hora' => '19:30',
             'actividad' => $actividad->id_actividad,
             'lugar' => $lugar->id,
             'municipio' => $lugar->id_municipio,
@@ -425,6 +428,31 @@ class ActivityDatabaseTest extends TestCase
             'dia' => '2026-12-16', 'fecha' => '2026-12-16', 'hora' => '19:30:45',
         ]);
         $this->assertDatabaseHas('participante', ['id_actdemandada' => $actividad->id, 'id_users' => $participante->id]);
+    }
+
+    public function test_web_forms_accept_only_minutes_and_normalize_redisplayed_values(): void
+    {
+        $actividad = $this->actividad('2026-12-14');
+        $actividad->update(['hora' => '10:17:42']);
+        $datos = [
+            '_token' => 'fixture-token', 'dia' => '2026-12-16',
+            'actividad' => $actividad->id_actividad, 'lugar' => $actividad->id_lugar,
+        ];
+        $this->actingAs($actividad->usuario)->withSession(['_token' => 'fixture-token']);
+        $crear = route('actividades.crear');
+        $guardar = route('actividades.guardar');
+        $actualizar = route('actividades.actualizar', $actividad);
+        $this->get($crear)->assertOk()->assertSee('type="time" step="60"', false);
+        $this->from($crear)->post($guardar, $datos + ['hora' => '08:59:00'])->assertSessionHasErrors('hora');
+        $this->get($crear)->assertSee('value="08:59"', false)->assertDontSee('08:59:00');
+        $this->assertDatabaseCount('actdemandada', 1);
+
+        $this->patch($actualizar, $datos + ['hora' => '10:17:12'])->assertSessionHasErrors('hora');
+        $this->assertSame('10:17:42', $actividad->fresh()->hora);
+        $this->post($guardar, $datos + ['hora' => '00:00'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('actdemandada', ['dia' => $datos['dia'], 'hora' => '00:00']);
+        $this->patch($actualizar, $datos + ['hora' => '23:59'])->assertSessionHasNoErrors();
+        $this->assertSame('23:59', $actividad->fresh()->hora);
     }
 
     public function test_guests_and_other_users_cannot_edit_or_update_an_activity(): void
@@ -780,6 +808,103 @@ class ActivityDatabaseTest extends TestCase
         $this->assertStringContainsString('Este enlace caduca', $recuperacion['Text']);
         $this->assertTrue((bool) preg_match('~/password/reset/([a-f0-9]{64})\?email=~', $recuperacion['Text'], $coincidencias));
         $this->assertTrue(Password::broker()->tokenExists($segundo, $coincidencias[1]));
+    }
+
+    public function test_cancellation_reaches_both_lists_privately_in_mailpit(): void
+    {
+        if (getenv('MEETFIT_TEST_MAILPIT') !== '1') {
+            $this->markTestSkipped('Requiere Mailpit en Docker.');
+        }
+
+        config(['mail.default' => 'mailpit']);
+        $actividad = $this->actividad('14-12-2026');
+        $actividad->update(['hora' => '09:07:58', 'aforo' => 1]);
+        $usuarios = [];
+        foreach (EstadoInscripcion::cases() as $estado) {
+            $usuario = User::factory()->create(['email' => Str::uuid().'@meetfit.test', 'name' => $estado->name]);
+            $actividad->participantes()->create(['estado' => $estado, 'id_users' => $usuario->id]);
+            $usuarios[] = $usuario;
+        }
+
+        $token = ['_token' => 'fixture-token'];
+        $ruta = route('eliminar', $actividad);
+        $this->actingAs($actividad->usuario)->withSession($token);
+        $this->get('/misactividades')->assertSee('14/12/2026 · 09:07')->assertDontSee('09:07:58');
+        $this->delete($ruta, $token)->assertRedirect('/misactividades');
+        $this->delete($ruta, $token)->assertNotFound();
+        $this->assertModelMissing($actividad);
+        $this->assertSame(0, $actividad->participantes()->count());
+
+        foreach ($usuarios as $i => $usuario) {
+            $resumen = $this->mensajesMailpit($usuario->email)->sole();
+            $this->assertSame('Actividad cancelada · Meet&Fit', $resumen['Subject']);
+            $mensaje = $this->mensajeMailpit($resumen['ID']);
+            $this->assertSame([$usuario->email], array_column($mensaje['To'], 'Address'));
+            $this->assertEmpty($mensaje['Cc']);
+            $this->assertEmpty($mensaje['Bcc']);
+            foreach (['HTML', 'Text'] as $formato) {
+                foreach ([$usuario->name, 'Deporte', '14/12/2026 · 09:07', 'Pista', '/todasactividades'] as $texto) {
+                    $this->assertStringContainsString($texto, $mensaje[$formato]);
+                }
+                $this->assertStringNotContainsString($usuarios[1 - $i]->email, $mensaje[$formato]);
+                $this->assertStringNotContainsString('09:07:58', $mensaje[$formato]);
+            }
+        }
+    }
+
+    public function test_unauthorized_empty_and_rolled_back_cancellations_do_not_notify(): void
+    {
+        Notification::fake();
+        $actividad = $this->actividad('2026-12-14');
+        $otro = User::factory()->create();
+        $actividad->participantes()->create(['id_users' => $otro->id]);
+        $token = ['_token' => 'fixture-token'];
+        $this->actingAs($otro)->withSession($token)->delete(route('eliminar', $actividad), $token)
+            ->assertNotFound()->assertSee('Página no encontrada');
+
+        $servicio = app(GestionarInscripciones::class);
+        DB::beginTransaction();
+        try {
+            $servicio->cancelarActividad($actividad->usuario, (string) $actividad->id);
+            $this->assertModelMissing($actividad);
+            Notification::assertNothingSent();
+        } finally {
+            DB::rollBack();
+        }
+
+        $this->assertModelExists($actividad);
+        $this->assertSame(1, $actividad->participantes()->count());
+        $vacia = $this->actividad('2026-12-15', '01001');
+        $servicio->cancelarActividad($vacia->usuario, (string) $vacia->id);
+        $this->assertModelMissing($vacia);
+        Notification::assertNothingSent();
+    }
+
+    public function test_a_failed_cancellation_email_does_not_stop_remaining_deliveries(): void
+    {
+        $actividad = $this->actividad('2026-12-14');
+        $usuarios = User::factory()->count(2)->create();
+        foreach ($usuarios as $usuario) {
+            $actividad->participantes()->create(['id_users' => $usuario->id]);
+        }
+
+        $intentos = [];
+        Notification::shouldReceive('send')->twice()->andReturnUsing(function ($usuario, $aviso) use (&$intentos): void {
+            $intentos[$usuario->id] = $aviso->aviso;
+            if (count($intentos) === 1) {
+                throw new RuntimeException('Fallo SMTP ficticio');
+            }
+        });
+        Log::shouldReceive('warning')->once()->with('No se pudo enviar un aviso de inscripción.', [
+            'aviso' => AvisoInscripcion::Cancelada->name,
+            'actividad_id' => $actividad->id,
+            'error' => RuntimeException::class,
+        ]);
+
+        app(GestionarInscripciones::class)->cancelarActividad($actividad->usuario, (string) $actividad->id);
+        $this->assertModelMissing($actividad);
+        $this->assertEqualsCanonicalizing($usuarios->modelKeys(), array_keys($intentos));
+        $this->assertSame([AvisoInscripcion::Cancelada, AvisoInscripcion::Cancelada], array_values($intentos));
     }
 
     private function mensajesMailpit(string $correo): Collection

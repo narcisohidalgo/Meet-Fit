@@ -8,4 +8,5 @@ enum AvisoInscripcion
     case EnEspera;
     case Promovida;
     case Retirada;
+    case Cancelada;
 }
