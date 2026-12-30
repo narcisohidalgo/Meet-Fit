@@ -69,7 +69,7 @@
 
             <div class="col-md-6">
                 <label for="hora" class="form-label">Hora</label>
-                <input id="hora" name="hora" type="time" step="1" required value="{{ $seleccion['hora'] }}" class="form-control">
+                <input id="hora" name="hora" type="time" step="60" required value="{{ $seleccion['hora'] }}" class="form-control">
             </div>
             <div class="col-md-6">
                 <label for="aforo" class="form-label">Aforo</label>

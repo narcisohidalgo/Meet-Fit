@@ -18,7 +18,7 @@
                 @php($confirmada = $inscripcion->estado === \App\Enums\EstadoInscripcion::Confirmada)
                 <li>
                     <article class="card panel activity-card">
-                        <p class="mb-0 text-body-secondary">{{ $actividad->dia }} · {{ $actividad->hora }}</p>
+                        <p class="mb-0 text-body-secondary">{{ \App\Support\FechaActividad::horario($actividad->dia, $actividad->hora) }}</p>
                         <h2 class="h5 mt-2">{{ $actividad->actividad->nombre }}</h2>
                         <p>{{ $actividad->lugar->nombre }}</p>
                         <div class="d-flex flex-wrap gap-2 mb-3">

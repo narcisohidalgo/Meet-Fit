@@ -1,4 +1,4 @@
-import { icon, latLng, map, marker, tileLayer } from 'leaflet';
+import { control, icon, latLng, map, marker, tileLayer } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import icono from 'leaflet/dist/images/marker-icon.png';
 import iconoRetina from 'leaflet/dist/images/marker-icon-2x.png';
@@ -31,7 +31,11 @@ export function iniciarMapaActividades(contenedor) {
         cargar.disabled = true;
         seccion.querySelector('[data-figura-mapa]').hidden = false;
 
-        const mapa = map(contenedor, { attributionControl: false, scrollWheelZoom: false });
+        const mapa = map(contenedor, { attributionControl: false, scrollWheelZoom: false, zoomControl: false });
+        control.zoom({ zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(mapa);
+        mapa.on('popupopen', ({ popup }) => {
+            popup.getElement().querySelector('.leaflet-popup-close-button')?.setAttribute('aria-label', 'Cerrar información del lugar');
+        });
         const pin = icon({
             iconUrl: icono, iconRetinaUrl: iconoRetina, shadowUrl: sombra,
             iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41],

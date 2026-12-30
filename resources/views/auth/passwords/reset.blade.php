@@ -13,12 +13,15 @@
                         @csrf
 
                         <input type="hidden" name="token" value="{{ $token }}">
+                        @error('token')
+                            <p class="alert alert-danger" role="alert">{{ $message }}</p>
+                        @enderror
 
                         <div class="row mb-3">
                             <label for="email" class="col-md-4 col-form-label text-md-end">{{ __('Correo electrónico') }}</label>
 
                             <div class="col-md-6">
-                                <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ is_string($valor = $email ?? old('email')) ? $valor : '' }}" required autocomplete="email" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+                                <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ is_string($valor = $email ?? old('email')) ? $valor : '' }}" required autocomplete="username" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
 
                                 @error('email')
                                     <span class="invalid-feedback" role="alert" id="email-error">
@@ -28,27 +31,7 @@
                             </div>
                         </div>
 
-                        <div class="row mb-3">
-                            <label for="password" class="col-md-4 col-form-label text-md-end">{{ __('Contraseña') }}</label>
-
-                            <div class="col-md-6">
-                                <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="new-password" @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
-
-                                @error('password')
-                                    <span class="invalid-feedback" role="alert" id="password-error">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <label for="password-confirm" class="col-md-4 col-form-label text-md-end">{{ __('Confirmar contraseña') }}</label>
-
-                            <div class="col-md-6">
-                                <input id="password-confirm" type="password" class="form-control" name="password_confirmation" required autocomplete="new-password">
-                            </div>
-                        </div>
+                        @include('auth.passwords.nueva')
 
                         <div class="row mb-0">
                             <div class="col-md-6 offset-md-4">

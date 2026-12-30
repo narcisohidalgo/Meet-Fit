@@ -36,4 +36,12 @@ El contenedor carga los secretos a través del comando meetfit. Por ejemplo, par
 docker compose --env-file .env.example exec app meetfit php artisan migrate:status
 ```
 
+Para administrar permisos en la instalación activa, abre Tinker con los directorios de trabajo temporales de PsySH. Usa el mismo proyecto Compose y archivo de variables que al arrancar.
+
+```sh
+docker compose --env-file .env.example exec -e HOME=/tmp -e XDG_CONFIG_HOME=/tmp -e XDG_DATA_HOME=/tmp app meetfit php artisan tinker
+```
+
+Consulta el [procedimiento para conceder y revocar permisos](seguridad.md#panel-de-administración). Los archivos de PsySH van a `/tmp`. La raíz del contenedor sigue siendo de solo lectura y los cambios de permisos se guardan en MySQL.
+
 La [suite automatizada](pruebas.md) se ejecuta en su propio proyecto Docker, con base temporal y sin puertos publicados.

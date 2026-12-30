@@ -31,6 +31,6 @@ class ForgotPasswordController extends Controller
             }
         }
 
-        return back()->with('status', 'Si existe una cuenta con ese correo, recibirás instrucciones para restablecer la contraseña.');
+        return back()->with('status', __('auth.recuperacion'));
     }
 }

@@ -22,7 +22,7 @@ Los recorridos SMTP usan Mailpit. El navegador recibe una posición simulada y l
 | Capa | Escenarios |
 | --- | --- |
 | Unitaria | Formatos de fecha, años bisiestos, entradas inválidas y límites de coordenadas del mapa. |
-| Funcional | Titularidad, moderación, filtros, perfil y contrato OpenAPI. Un fallo de correo conserva la reserva y deja un registro sin datos privados. |
-| Integración | MySQL valida aforo concurrente, orden de espera y reversión de promociones sin aviso prematuro. Mailpit captura correo por SMTP. |
+| Funcional | Titularidad, moderación, filtros, perfil, validación en español, páginas de error y contrato OpenAPI. Un fallo de correo conserva la reserva y deja un registro sin datos privados. |
+| Integración | MySQL valida aforo concurrente, orden de espera y reversión de promociones sin aviso prematuro. Mailpit captura por SMTP los avisos individuales de cancelación para ambas listas. Se comprueban también la reversión de la cancelación y el fallo de un envío. |
 | Seguridad | Autorización y caducidad de tokens, comprobación CSRF en las peticiones simuladas, rechazo de tokens en la URL y respuestas privadas sin caché ni acceso desde otros orígenes. |
-| E2E | Publicación y reserva con tres cuentas, recuperación mediante un correo capturado y consentimiento de mapa y ubicación en móvil. |
+| E2E | Publicación, reserva y cancelación con tres cuentas, recuperación mediante un correo capturado, consentimiento de mapa y ubicación en móvil, aislamiento del perfil y navegación por teclado. |

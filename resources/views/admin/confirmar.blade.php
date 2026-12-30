@@ -2,7 +2,7 @@
 
 @section('contenido')
     <h2 class="h4">{{ $accion === 'ocultar' ? 'Ocultar actividad' : 'Restaurar actividad' }}</h2>
-    <p><strong>{{ $actividad->actividad->nombre }}</strong> · ID {{ $actividad->id }} · {{ $actividad->dia }}</p>
+    <p><strong>{{ $actividad->actividad->nombre }}</strong> · ID {{ $actividad->id }} · {{ \App\Support\FechaActividad::horario($actividad->dia, $actividad->hora) }}</p>
     @if ($accion === 'ocultar')
         <p>La actividad saldrá del catálogo. Se conservarán las inscripciones y se pausarán las nuevas altas y promociones.</p>
     @else

@@ -158,6 +158,8 @@ class ApiV1Test extends TestCase
         $this->assertSame($usuario->id, $actividad->id_users);
 
         $detalle = '/actividades/{actividadProgramada}';
+        $this->contrato($this->putJson($url, ['hora' => '17:00:45'] + $datos), 'put', $detalle, 200)
+            ->assertJsonPath('data.hora', '17:00:45');
         $otra = User::factory()->create();
         $this->autorizar($otra, 'actividades:escribir');
         $this->contrato($this->putJson($url, ['dia' => 'invalido'] + $datos), 'put', $detalle, 404);
@@ -169,7 +171,8 @@ class ApiV1Test extends TestCase
         $this->contrato($this->putJson($url, ['aforo' => 1] + $datos), 'put', $detalle, 422)
             ->assertJsonValidationErrors('aforo');
         $this->contrato($this->putJson($url, ['dia' => '17-12-2026', 'aforo' => 3] + $datos), 'put', $detalle, 200)
-            ->assertJsonPath('data.fecha', '2026-12-17')->assertJsonPath('data.plazas_disponibles', 1);
+            ->assertJsonPath('data.fecha', '2026-12-17')->assertJsonPath('data.plazas_disponibles', 1)
+            ->assertJsonPath('data.hora', '17:00');
     }
 
     public function test_inscriptions_are_scoped_to_the_token_and_keep_waiting_order(): void
